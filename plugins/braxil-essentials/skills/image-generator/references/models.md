@@ -368,6 +368,22 @@ Background-removal, outpaint and upscale are **separate tools**; you still pass 
 - **Limits (fal schema):** `prompt` **3–5000 chars**; `referenceImages` exactly 1; `n` 1–4.
 - **Rejects / ignored**: `seed` (no reproducibility), `resolution` / `width`+`height` / `quality` (no size knobs — output size follows the input/aspect), cameraAngles, maskImage.
 
+### FLUX 3 Edit — `blackforestlabs/flux-3/edit-image`  *(image-to-image; QUALITY RANKING: edit #2, below GPT Image 2.6 Sunburst)*
+
+- Black Forest Labs FLUX 3 · precise local edits that leave the rest of the image alone, and composition of up to **10 references** into one image · **needs** `referenceImages` (1–10). Native 2K and 4K. $0.048 per 1 MP image (1K); price grows with the resolution.
+
+
+| `generate_image` param | Req?     | Accepted values                                                        | Notes |
+| ---------------------- | -------- | ---------------------------------------------------------------------- | ----- |
+| prompt                 | required | string                                                                 | the edit instruction, English. Refer to the references as "image 1" … "image 10", in `referenceImages` order. |
+| referenceImages        | required | 1–10 images, each ≥ 256 px per side                                    | larger ones are downscaled by fal to ≤ 4 MP. The FIRST one sets the aspect ratio when `aspectRatio` is omitted. |
+| aspectRatio            | optional | `auto·21:9·2:1·16:9·3:2·7:5·4:3·5:4·1:1·4:5·3:4·5:7·2:3·9:16·1:2`      | default `auto` = the first reference. Another value REFRAMES the output. |
+| resolution             | optional | `low`/`medium`→1K · `high`→2K · `ultra`→4K                              | 4K can take several minutes. |
+| outputFormat           | optional | `png·jpeg`                                                             | default png (lossless). |
+
+
+- **Rejects / ignored**: `seed`, `n` (one image per call: use `batch` for several), `width`+`height`, `quality`, `maskImage`, `cameraAngles`.
+
 ### Qwen Image Edit 2511 — Multiple Angles — `fal-ai/qwen-image-edit-2511-multiple-angles`  *(camera re-angle)*
 
 - re-render a subject from a new camera angle · **needs** `referenceImages` **(exactly 1) +** `cameraAngles`.

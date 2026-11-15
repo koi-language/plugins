@@ -52,6 +52,18 @@ budget: an object 2k–30k triangles, a set up to ~150k.
    - `position` / `target` from where the subject sits in frame and how big
      it looks for that lens (distance ≈ real size × focal / (frame size on
      the 36 mm sensor)).
+   - **Each image ONCE, with the ONE camera it was taken from.** Never pass
+     the same image again under another camera (e.g. a front elevation as a
+     "top view"): the review then fits the model to an outline that view
+     never shows and deforms it. A view no image shows (top, underside) has
+     no reference: deduce it from the others. `build_model3d` refuses a
+     repeated image.
+   - **Object card sheets:** the `front` and `side` crops are orthographic-
+     looking elevations: camera level at the object's mid-height, straight
+     on its front (resp. side) axis, far away with a long lens (≈ 200 mm).
+     The `threeQuarter` crop is ≈ 45° round from the front and ≈ 25–30°
+     above. Match the axes: the front crop shows the side you model facing
+     the front camera.
 4. **Write the script** (see "Script contract"). Block the main volumes first
    at the measured sizes, then the telling parts.
 5. **`build_model3d`** with `name`, `kind`, `script` (or `scriptFile`) and
@@ -71,7 +83,10 @@ budget: an object 2k–30k triangles, a set up to ~150k.
 6. **Iterate**: rebuild with the same `id` and the corrected `script` (or edit
    the returned `model.script` file and call `build_model3d { id }`, which
    rebuilds from it). Repeat until the blend matches (outline errors of a
-   few percent), up to ~5 rounds. Say what still differs if you stop.
+   few percent) in EVERY reference, up to ~5 rounds. Before you stop, check
+   each telling part against each photo (width of the brim at the sides,
+   where a panel starts and ends, its slope): one reference matching is not
+   enough. Say what still differs if you stop.
 7. **Use it** in the scene: a prop `{ shape: "racecar", model: "<id>", … }`
    (keep the closest library `shape` as fallback; the model replaces it, at
    its modeled size; `size` scales it uniformly), or `set.model: "<id>"`

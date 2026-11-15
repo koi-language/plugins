@@ -207,6 +207,13 @@ If the user adds an EMPTY detail slot (in the GUI), fill it by passing its
   and follows every rebuild. The card shows it (its 3D model section, with a
   Generate / Regenerate 3D button that asks you to model it). Details are NOT
   3D modeling references.
+- **EVERY object card gets its 3D model by DEFAULT.** As soon as the card has
+  its sheet (or, without a sheet, its photos) and no `model`, build it right
+  away, WITHOUT asking and without waiting for the Generate 3D button: spawn
+  the `model-builder` agent (in parallel with anything else) with the object,
+  its references and `objectId`. `save_object` and `generate_object_sheet`
+  return a `next` field saying so whenever the model is missing: follow it.
+  It is free local work, so it never needs the user's permission.
 
 ## Gotchas
 
