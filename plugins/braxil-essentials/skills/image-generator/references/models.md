@@ -282,7 +282,7 @@ Background-removal, outpaint and upscale are **separate tools**; you still pass 
 - **Limits (fal schema):** `prompt` **1–32000 chars**; `referenceImages` **≤16**; `n` 1–10.
 - *Not settable via the tool:* `maskImage` (masked inpaint is NOT exposed by `generate_image`). `seed` accepted but IGNORED.
 
-### Nano Banana 2 — Edit — `fal-ai/nano-banana-2/edit`  *(image-to-image)*
+### ~~Nano Banana 2 — Edit~~ — `fal-ai/nano-banana-2/edit`  *(image-to-image; OLDER version: use Nano Banana 2.1 Edit unless the user names this one)*
 
 - edit · **needs** `referenceImages`.
 
@@ -299,6 +299,24 @@ Background-removal, outpaint and upscale are **separate tools**; you still pass 
 
 - **Limits (fal schema):** `prompt` **3–50000 chars**; `n` 1–4.
 - **Rejects**: cameraAngles, quality. `safetyTolerance` is not a tool param. `**seed` — honoured** (reproducibility).
+
+### Nano Banana 2.1 — Edit — `google/nano-banana-2.1/edit`  *(image-to-image; NEWEST Nano Banana: replaces Nano Banana 2 Edit)*
+
+- Google Nano Banana 2.1 · edit and multi-reference composition, the model reasons before drawing (sent at its highest thinking level) · **needs** `referenceImages`. Up to 4K. Billed by tokens: the resolution drives the cost.
+
+
+| `generate_image` param | Req?     | Accepted values                                                   | Notes |
+| ---------------------- | -------- | ----------------------------------------------------------------- | ----- |
+| prompt                 | required | string                                                            | the edit instruction, English. |
+| referenceImages        | required | 1–14 images                                                       | |
+| aspectRatio            | optional | `auto·21:9·16:9·3:2·4:3·5:4·1:1·4:5·3:4·2:3·9:16·4:1·1:4·8:1·1:8` | default `auto` = match the input; supports extreme ratios (4:1, 8:1…). |
+| resolution             | optional | `low/medium`→1K · `high`→2K · `ultra`→4K                          | |
+| outputFormat           | optional | `png·jpeg·webp`                                                   | default png. |
+| n                      | optional | 1–4                                                               | |
+| seed                   | optional | integer                                                           | honoured (reproducibility). |
+
+
+- **Rejects**: cameraAngles, quality, width+height, maskImage. Web search, a system prompt and video / PDF context exist on fal but are not tool params.
 
 ### Nano Banana Pro — Edit — `fal-ai/nano-banana-pro/edit`  *(image-to-image; NOT for upscaling: see the SKILL's "More pixels / 4K" rule)*
 
@@ -429,7 +447,7 @@ These do NOT go through `generate_image`, but ALWAYS pass `model` (the top of th
 
 - `quality` is consumed ONLY by the GPT Image 2, 2.5 and 2.6 families (base + edit); every other model ignores it. `xhigh`/`max` exist ONLY on GPT Image 2.5 / 2.6 (GPT Image 2 folds them to `high`).
 - `cameraAngles` is consumed ONLY by Qwen Multiple-Angles.
-- `seed` **IS a parameter of** `generate_image`, honoured by **Krea 2 Turbo and the Nano-Banana 2 / Pro models (base + edit)**; **GPT Image 2 / 2.5 / 2.6, Seedream 5 Lite and the MAI Image 2.5 Pro family** accept and ignore it. `maskImage`**,** `safetyTolerance`**,** `loras` **are NOT parameters** — the agent cannot set them here.
+- `seed` **IS a parameter of** `generate_image`, honoured by **Krea 2 Turbo and the Nano-Banana 2 / 2.1 / Pro models (base + edit)**; **GPT Image 2 / 2.5 / 2.6, Seedream 5 Lite and the MAI Image 2.5 Pro family** accept and ignore it. `maskImage`**,** `safetyTolerance`**,** `loras` **are NOT parameters** — the agent cannot set them here.
 - `width` + `height` (an exact px canvas, both together) are consumed ONLY by the **Seedream family** and **Qwen-Image-Edit**; every other model ignores them and uses `aspectRatio`/`resolution`. Always stay under the model's area cap (Seedream edit = 2048² ≈ 4.2 MP).
 - **Resolution matters**: Nano-Banana caps low unless you send `high`/`ultra`.
 - **Respect each model's HARD limits** (in its card, from the fal schema): the `prompt` char cap (GPT Image 32000, Nano-Banana 50000, Krea/MAI 5000, …), max `referenceImages`, and `n`. Exceeding a limit — most often a prompt over the model's max — **fails the call**; compress the prompt, don't truncate blindly.

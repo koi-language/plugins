@@ -58,11 +58,48 @@ existing doc and pass its fields back (including `id`) so you update in place.
 
 ## Turnaround sheet — GPT Image 2.6 Sunburst
 
-`generate_character_sheet({ description?, photos?, characterId?, model?, aspectRatio? })`
-renders a 4-columns × 2-rows sheet (top row = 4 full-body views; bottom row = 4
-face portraits, the three-quarter one smiling with the teeth showing) with thick pure-black gutter bars, detects the 8 cells, and
-attaches them to the character.
+`generate_character_sheet({ description?, photos?, characterId?, detail?, model?, aspectRatio? })`
+renders ONE 16:9 sheet in 4 equal columns with thick pure-black gutter bars, detects its 7 cells and attaches them to
+the character (Antonio, 16/11/2026):
 
+```
+┌──────────┬───────────┬───────────┬───────────┐
+│          │ face      │ face 3/4  │ face      │
+│ FULL     │ front     │ SMILING,  │ profile   │
+│ BODY     │ neutral   │ teeth     │           │
+│ FRONT    ├───────────┼───────────┼───────────┤
+│ (whole   │ body      │ body      │ wardrobe  │
+│ height)  │ one side  │ back      │ DETAIL    │
+└──────────┴───────────┴───────────┴───────────┘
+```
+
+- **The full body from the front takes the whole height**, so the wardrobe, the accessories and the footwear read in
+  detail. There is ONE side view of the body, never two (left and right are a mirror and waste a cell).
+- **The wardrobe detail**: a close-up of what must not change from shot to shot (an insignia, an emblem, a buckle, a
+  print, a piece of jewellery). YOU name it in `detail` whenever the character has one that matters ("the red collar
+  insignia with the crown, and the cuff buttons"); omitted, the model picks the most distinctive one.
+- The neutral front face is the character's face everywhere in the app (avatars, the cast of a story).
+- **A character's sheet is made ONLY by `generate_character_sheet`**: never save as a sheet a whole image made with
+  `generate_image`. `save_character({ character: { id, sheet } })` ACCEPTS: one of the character's own sheets (the
+  current one, or an earlier one listed in its `sheetHistory`) and a `composite_partial_edit` made on top of any of
+  them. So to GO BACK to a sheet the user approved (a newer one lost the face), or to keep an edit made on it, that
+  one call is enough; the cells come with it.
+- 🔴 **Never offer to get past a refusal** by writing the character file yourself, and never ask the user to choose
+  that. If `save_character` refuses, read its error and do what it says.
+- **A CHANGE to an existing sheet is an EDIT, never a regeneration** (Antonio, 16/11/2026): every pass of an image
+  model over the whole sheet loses detail, and passes chained on each other's output ended in faces and cloth that
+  looked drawn. So for a collar, a badge, a colour, a strap, the face: `generate_character_sheet({ characterId,
+  change: "<exactly what changes>", photos?: [reference for the change, e.g. the other character's sheet],
+  regions?: [{x,y,w,h} around it] })`. The model edits the current sheet and ONLY the areas it changed are pasted
+  onto it; every other pixel stays. LOOK at the returned `checkImage` (the repainted area in magenta): only the asked
+  change may be tinted. Several changes asked together go in ONE `change`.
+- **A WHOLE regeneration is a generation from scratch with ALL the character's material, never an iteration**
+  (Antonio, 16/11/2026): a new face, the old 8-cell layout, a sheet that went wrong. With `characterId`, the tool
+  ALWAYS puts in every photo the character was made from (its `photos`, the References tab) and its saved
+  description; what you pass is ADDED to them (another character's sheet as the wardrobe reference, a sentence on
+  what this sheet must also show), it never replaces them. NEVER feed a sheet of its own (the tool refuses its
+  current one): a sheet made from a sheet loses detail every pass. So anything the face or the body must come from
+  belongs in the character's `photos` BEFORE regenerating, never only in one call.
 - **Model — YOU pass it: GPT Image 2.6 Sunburst, ALWAYS** (user choice: the best
   image model; always the NEWEST version of the family; another model only if the user asks):
   - **WITH reference photos** (a real person) → `model: "openai/gpt-image-2.6/sunburst/edit"`.
@@ -72,7 +109,7 @@ attaches them to the character.
   turnaround through another model to feed a video model.
 - **Resolution: 4K, ALWAYS, never less** (`generate_character_sheet` requests `resolution: '4k'` = 4096). Never ask
   for a lower one to save time or money, and never upscale a 2K sheet to pass it off as 4K: regenerate it.
-- **One face shows the teeth, ALWAYS**: bottom-row cell (2), the three-quarter portrait, is a broad open smile with
+- **One face shows the teeth, ALWAYS**: the three-quarter portrait (top row, middle) is a broad open smile with
   the upper and lower teeth clearly visible. Without it every video model invents the teeth again in each shot where
   the character speaks or smiles. A sheet whose smile hides the teeth is regenerated.
 - Pass `characterId` so the sheet lands on the character automatically.

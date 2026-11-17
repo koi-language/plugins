@@ -23,18 +23,38 @@ previz needs a model, build it and say what you are doing.
 3. **Colours and materials** that identify it (livery, facade colour, glass,
    chrome, rubber).
 
-Detail is NOT a goal. Model the parts that make it recognisable and keep
-the silhouette right; skip bolts, panel gaps, textures, logos. Never model
-SURFACE marks as geometry or colour: weathered patches, stains, cracks,
-painted lines, tile or plank patterns, dirt. A surface is ONE flat colour.
-The video model copies whatever pattern the previz shows. Typical
-budget: an object 2k–30k triangles, a set up to ~150k.
+🔴 **FAITHFUL, never schematic.** The user must look at the model and see
+THE PHOTO: every element the photo shows is in it, with its real shape and
+place (Antonio, 17/11/2026: a set came out as a diagram, the beam crossing
+the joists was missing, and the brick arch and the tiled floor had the same
+flat colour so you could not tell where one ended). Skip only what is too
+small to read at a few metres (bolts, panel gaps). Never INVENT surface
+marks or patterns (stains, cracks, tiles, planks): textures come ONLY from
+the photo itself, through `photo_project` / `photo_material`, never painted
+or modeled by guess. Typical budget: an object 2k–30k triangles, a set up
+to ~150k.
+
+**Perspective is the camera's, the shape is the photo's.** Model the real,
+metric shape (straight walls, level floors, true sizes) and let the
+reference CAMERA explain the photo's perspective: when the blend is off
+everywhere in the same way, fix the camera (lens, height, pitch), never
+bend the model to fake the perspective. But every element keeps the shape
+and place the photo shows.
 
 ## Workflow
 
 1. **Reuse first:** `get_model3d` (list, or by `locationId`). If the object or
    place is already modeled, use it; rebuild only on new references.
-2. **Read every reference photo** (the location's photos / plate, the
+2. 🔴 **Write the INVENTORY first**, as a comment block at the top of the
+   script: EVERY element the photos show, one line each, with where it is
+   and its shape. A set: each wall and what is on it, the floor, the ceiling
+   and EACH beam (the big beam crossing the joists is its own line, and so
+   is each joist), arches, doors (frame, leaves, iron fittings), windows
+   (frame, bars, sill), stairs (steps, stringer, newel post, every
+   baluster), furniture piece by piece, lamps, barrels, what hangs or lies
+   anywhere. This list is the checklist of every review: an element of the
+   list missing or reading wrong in the model means NOT done.
+3. **Read every reference photo** (the location's photos / plate, the
    storyboard references, the photos the user gave). From them write down,
    as constants at the top of the script, the real dimensions of the whole
    and of every telling part. Anchor them on a known real size (F1 car
@@ -42,7 +62,7 @@ budget: an object 2k–30k triangles, a set up to ~150k.
    2.05 m; storey 3–3.5 m; person 1.75 m; lane 3.5 m; kerb 0.15 m) and
    derive the rest by measuring ratios in the photo (pixels of part / pixels
    of the anchor, corrected for perspective).
-3. **Estimate each photo's camera** in the model's frame, and pass it with
+4. **Estimate each photo's camera** in the model's frame, and pass it with
    the photo in `references`:
    - `lens` from the field of view: phone main camera ≈ 26 mm, normal ≈ 35–50,
      strong compression (background huge behind the subject) ≈ 85–200.
@@ -64,9 +84,19 @@ budget: an object 2k–30k triangles, a set up to ~150k.
      The `threeQuarter` crop is ≈ 45° round from the front and ≈ 25–30°
      above. Match the axes: the front crop shows the side you model facing
      the front camera.
-4. **Write the script** (see "Script contract"). Block the main volumes first
-   at the measured sizes, then the telling parts.
-5. **`build_model3d`** with `name`, `kind`, `script` (or `scriptFile`) and
+5. **Write the script** (see "Script contract"). Block the main volumes first
+   at the measured sizes, then every element of the inventory.
+   - **Colours MEASURED, never guessed:** every surface gets its own `pbr`
+     material with `photo_color(photo, [points on that surface])`: the arch
+     bricks, the floor tiles, the plaster, the beams, the doors, each one
+     measured on itself. Neighbouring surfaces never share a material.
+   - **The photo's own texture on what it shows:** at the END of a set's
+     script, `photo_project([...], ref=i, fallback=<its measured pbr>)` on the
+     big surfaces that photo sees well (walls, arch, floor, ceiling and
+     beams, stairs, doors). They then show the real bricks, tiles and wood.
+     Do it once the camera of that reference fits (a wrong camera smears the
+     photo); faces the photo does not see keep their measured colour.
+6. **`build_model3d`** with `name`, `kind`, `script` (or `scriptFile`) and
    `references`. ALWAYS pass `name` (what it is, in the user's language:
    "Coche de F1", "Fachada de la juguetería") and a one-line `description`
    of what THIS build does ("Bloqueo de volúmenes a escala real",
@@ -80,14 +110,19 @@ budget: an object 2k–30k triangles, a set up to ~150k.
    - Whole model off the same way (shifted, larger, smaller, tilted) → the
      **camera** estimate is wrong: fix the camera, not the model.
    - One part off → fix that part's numbers in the script.
-6. **Iterate**: rebuild with the same `id` and the corrected `script` (or edit
+7. **Iterate**: rebuild with the same `id` and the corrected `script` (or edit
    the returned `model.script` file and call `build_model3d { id }`, which
    rebuilds from it). Repeat until the blend matches (outline errors of a
-   few percent) in EVERY reference, up to ~5 rounds. Before you stop, check
-   each telling part against each photo (width of the brim at the sides,
-   where a panel starts and ends, its slope): one reference matching is not
-   enough. Say what still differs if you stop.
-7. **Use it** in the scene: a prop `{ shape: "racecar", model: "<id>", … }`
+   few percent) in EVERY reference AND every line of the inventory is
+   there and reads right, up to ~10 rounds. Before you stop, check each
+   element against each photo (where it starts and ends, its shape, its
+   colour): one reference matching is not enough. Say what still differs
+   if you stop.
+   🔴 **The user only sees the finished model.** Every iteration builds
+   WITHOUT `final` (the card shows "building", the half-done model blurred);
+   the build that matches is called with `final: true`, and only then the
+   card shows it. Never leave a card without its final build.
+8. **Use it** in the scene: a prop `{ shape: "racecar", model: "<id>", … }`
    (keep the closest library `shape` as fallback; the model replaces it, at
    its modeled size; `size` scales it uniformly), or `set.model: "<id>"`
    (replaces the procedural floor / walls / ceiling). **A model of a saved
@@ -126,6 +161,17 @@ budget: an object 2k–30k triangles, a set up to ~150k.
     `transmission=1, rough=0.05` or dark `#1a1f24, rough=0.1`; rubber:
     `#151515, rough=0.85`; carbon: `#1e2125, rough=0.35`.
   - `assign(obj, mat)` → gives a mesh exactly that material.
+  - `photo_color(photo, points, radius=0.012)` → "#hex", the median colour
+    of the photo around `points` [(x, y) 0..1, y DOWN] picked ON one surface
+    (several points, away from edges, highlights and things in front). Use
+    it for EVERY material of a model with photos: `pbr("brick",
+    photo_color(P, [(0.37, 0.45), (0.77, 0.5)]), rough=0.9)`.
+  - `photo_project(objs, ref=0, fallback=None, piece=0.25, max_angle=72)` →
+    paints the meshes with reference photo `ref` projected from its camera:
+    every face that camera sees head-on enough shows the photo's real
+    pixels; faces turned away, seen at a grazing angle or hidden behind
+    something keep `fallback` (their measured `pbr`). It splits the meshes
+    into ~25 cm pieces for that. Call it LAST, once all objects exist.
   - `photo_material(name, photo, corners, size=512)` → a material that shows
     a piece of a reference photo: `corners` are the thing's four corners in
     the photo (0..1, y DOWN; top-left, top-right, bottom-right, bottom-left),
@@ -150,8 +196,9 @@ at it and recognise the photo. So, for every set with photos:
   sill (+ curtains with folds); a pile of clothes = soft irregular lumps.
   Skirting boards, the light switch, sockets, the door frame.
 - **No raw boxes**: bevel the edges (bevel modifier), round what is round.
-- **Colours per part**, sampled from the photo (the duvet's grey, the desk's
-  pale wood, the black chair).
+- **Colours per part**, MEASURED with `photo_color` (the duvet's grey, the
+  desk's pale wood, the black chair), and the photo's own texture on the big
+  surfaces with `photo_project`.
 - **Printed surfaces from the photo** with `photo_material`: every poster,
   picture and screen shows its crop of the photo.
 - Use the budget: a room is 30k–150k triangles. Check the

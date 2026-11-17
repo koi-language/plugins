@@ -55,6 +55,15 @@ Always set `model` explicitly; never rely on auto-selection. Always the NEWEST v
    does not show well (procedure below, "Coverage").
 3. **Link it**: on the storyboard, set the scene's `locationId` to this location
    (and/or add it to the storyboard `locations` roster).
+4. 🔴 **Build its 3D set by DEFAULT, ALWAYS.** As soon as the location has its
+   first view (or, without views, its photos) and no `model`, build it right
+   away, WITHOUT asking and without waiting for the Generate 3D button: spawn
+   the `model-builder` agent (in parallel with anything else) with the place,
+   its views / photos as references, `kind: "set"` and `locationId`.
+   `save_location` and `generate_location_plate` return a `next` field saying so
+   whenever the model is missing: follow it. It is free local work, so it never
+   needs the user's permission. Every previz in this place takes its set from
+   the card.
 
 ## Plate views — the SET analog of the character turnaround
 
