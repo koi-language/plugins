@@ -134,7 +134,7 @@ To make an element match a reference (an exact badge, a logo), put the reference
 
 ## Edit mode: master or normal (user setting, per turn)
 
-Each turn carries an `# IMAGE EDIT MODE` line set by the user in the chat options. Default: **master**.
+Each turn carries an `# IMAGE EDIT MODE` line set by the user in the chat options. Default: **master**. 🔴 It rules EVERY edit of an existing image, wherever it is (a chat image, a character sheet, a location plate, an object view); the tools follow it by themselves, never override it.
 
 **normal** → keep the edit model's whole output as the result, as usual.
 
@@ -156,6 +156,7 @@ Each turn carries an `# IMAGE EDIT MODE` line set by the user in the chat option
    - a tinted area the user did NOT ask for (drift on the ground, a face) → call again with `regions`: normalised boxes {x,y,w,h} around where the change was asked. `regions` only CHOOSES which changes go in: a chosen change is still taken whole, also outside the box, so a box on the hand is enough for a rifle that moved from hand to shoulder;
    - an object that moved or was removed must show NO trace of its old place: if you see the old one next to the new one, the change was cut short → raise `margin` / `sensitivity`;
    - a change missing or cut short (old colour at an edge, a shadow that stops) → call again with a higher `margin` (wider cut) or `sensitivity` (subtler changes).
+   - 🔴 a SMALL change (an iris colour, a button, a badge, a scar) → SURGICAL: `regions` with one TIGHT box round exactly that thing (one per eye, per view; each under ~6 % of the picture's side). Small boxes ARE the cut: the model's patch is aligned onto the master (models redraw a few px off) and the whole box is pasted, ellipse or `shape: "box"`, feather ~12 % of the box. READ every `regionZooms[].zoom` (master + box | edit + box | result) and move any box that missed the thing.
 5. 🔴 **NEVER fall back to the whole edit.** If after adjusting it still is not right, show the user the composite and the edit and ASK. Delivering the whole edit in master mode is exactly what the user turned this mode on to avoid.
 6. **Global changes are the only exception** (a new style, new light / time of day, a reframe or new camera, a change over most of the image): there is no "area" to cut. Say so and ask before delivering the whole edit.
 7. Once the user approves the result, it becomes the new master.

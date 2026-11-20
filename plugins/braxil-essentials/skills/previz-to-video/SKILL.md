@@ -161,6 +161,13 @@ event, which the video model renders as an impossible zigzag.
   comes from the attached reference images and the text only. The take's
   reference is baked with every surface but the figures one matte grey
   (`flatSurfaces`), so nothing should be there to copy, but say it anyway;
+- 🔴 the ONLY 3D a video model ever receives is the take
+  `prepare_scene3d_video` bakes (flat grey, no textures, no photo sky).
+  NEVER attach a textured 3D render to a video generation: not a
+  `render_scene3d` image or video, not the card's 3D preview, not a
+  screenshot of the stage, not a timeline export of a 3D clip. The models'
+  textures exist only so the user can judge the scene in the 3D preview; the
+  look of the video comes from the reference photos and the text;
 - one block per shot ("Shot 1 (0–3.2 s): …"), the words "HARD CUT" between
   blocks, and once, plainly: "Cut ONLY at HARD CUT; never anywhere else";
 - inside a block NO times at all (time marks read as extra shots): one

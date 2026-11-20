@@ -93,6 +93,12 @@ the character (Antonio, 16/11/2026):
   regions?: [{x,y,w,h} around it] })`. The model edits the current sheet and ONLY the areas it changed are pasted
   onto it; every other pixel stays. LOOK at the returned `checkImage` (the repainted area in magenta): only the asked
   change may be tinted. Several changes asked together go in ONE `change`.
+  🔴 The user's IMAGE EDIT MODE decides (Antonio, 19/11/2026): master (default) keeps only the change, normal keeps
+  the model's whole edit; the tool follows it by itself, never work round it. A SMALL change (an iris colour, a
+  badge, a button, a scar) is SURGICAL: `regions` = one TIGHT box round exactly that thing in EVERY panel that
+  shows it (each eye in each face view). Small boxes are aligned onto the sheet and pasted whole with a feather in
+  proportion to the box. READ every returned `regionZooms[].zoom` (sheet + box | edit + box | result): a box on
+  the eyelid instead of the iris pastes nothing useful, so move it and edit again.
 - **A WHOLE regeneration is a generation from scratch with ALL the character's material, never an iteration**
   (Antonio, 16/11/2026): a new face, the old 8-cell layout, a sheet that went wrong. With `characterId`, the tool
   ALWAYS puts in every photo the character was made from (its `photos`, the References tab) and its saved
