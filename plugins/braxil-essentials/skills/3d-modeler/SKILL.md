@@ -11,89 +11,340 @@ LOOK at and correct against. It runs locally: free, a few seconds per build.
 **Never ask the user for permission to model:** it costs nothing, so when the
 previz needs a model, build it and say what you are doing.
 
-## The goal: a STAGE, fast (user rule, 19/11/2026)
+## The Blender craft skills (blender-skills plugin): ONLY WHEN NEEDED
 
-The model is the **stage for the previz**, not a copy of the photo. It must
-have the right size and proportions, every big part in its place (walls,
-floor, ceiling, openings, stairs, the main furniture, the facade and roofs
-of an exterior) and read at once as that place or object. Colours and
-textures roughly right are enough: the video takes its look from the photo,
-never from the model. **Finish as soon as it is REASONABLY good** (not
-perfect, but nothing left looking wrong): there is no fixed number of
-builds. Never chase detail (carving, grain, every baluster, exact tones):
-skip what is too small to matter at a few metres.
+The first version needs NONE of them (25/11/2026: loading ten of them and
+their photo-match guides cost two minutes and 26k tokens before the first
+build, and the context they filled slowed every later round). The tool
+already does what they teach for the first version: it places every part
+from the photo, fits its size and shape, squares it to the room, settles it
+in 3D, colours it from the photo and lights it like the photo, and reviews
+it against the photo on every build. So go STRAIGHT to the first build.
+
+Activate one (Skill tool, `blender-skills:<name>`, only from
+`references/blender-skills-routing.md`) only when the model needs what the
+tool cannot give by itself:
+- a shape the kit has no piece for, built in an extra script or from
+  `lathe` / `sweep` / `extrude` profiles: the discipline of that shape
+  (`hard-surface`, `vehicle-artist`, `prop-artist`, `vegetation-artist`,
+  `procedural-modeling`…);
+- a photo that is NOT photographic: its style (`cartoon-style`,
+  `lowpoly-style`, `painterly-style`…);
+- a SECOND round the user asked for (finer detail, closer materials or
+  light): `lookdev`, `materials`, `lighting`, the world / mood packs.
+Never the photo-match guides of `blender-director`: `build_model3d` runs that
+compare loop itself. Their "Blender MCP" is Braxil's `build_model3d` here
+(their bpy goes in the extra script; their screenshots are its review).
+
+## 🔴 The goal: THE PHOTO'S PROPORTIONS, FAST (user rule, 24/11/2026)
+
+"Que se centre en hacer algo más proporcionado, y que tarde muuuucho menos."
+A hall built in 24 builds, chasing detail and colour, still had an arch that
+did not read like the photo. So: **every big part the right size and in the
+right place as the photo shows it, in a FEW builds (aim for 6–10)**. Fine
+detail and exact colour are a second round, only when the user asks.
+
+**THE TOOL PLACES THE PARTS** (24/11/2026). Every inventory line with a
+box is placed by the tool (no coordinates):
+the tool puts it where the photo has it — a part on the floor where the ray
+through its foot meets the floor, one off the floor (flag `wall` on its
+inventory item: a wall lamp, beams, a shelf, a window) at the photo's depth
+(an AI depth map of the photo), against the wall / ceiling it hangs on — and
+fits its size. Name inventory items in plain words of what
+they are ("brick arch", "barrel", "wooden staircase").
+**READY-MADE ASSETS FIRST for furniture and props: kind `asset`**
+(25/11/2026). A chair, a table, a barrel, a lantern, a cabinet, a plant, a
+tree, a rock: look in the library first — a line of kind `asset` with what
+it is (head noun last) and its real height:
+`barrel asset "wooden barrel" h=0.9 [box]`, `chair asset "ladder back chair"
+h=0.95 [box]`. `h=` is REQUIRED (library models
+come at any scale). The tool searches ~6,900 library models
+(Poly Haven + a curated Objaverse: furniture, lamps, lanterns, candles,
+containers, kitchenware, clocks, signs, street furniture, carts, vehicles,
+plants); a PINNED one is scaled UNIFORMLY (never stretched), placed and
+fitted to the photo like any part, and keeps its own textures. NOTHING FROM THE LIBRARY
+THAT IS NOT EXTREMELY LIKE THE PHOTO (user rule, 25/11/2026): the tool never
+builds an asset from the search alone — on the first build the part is NOT
+built and THE FIRST REVIEW IMAGE is a candidates sheet (the photo's crop of
+the item and the libraries' candidates with their ids). Pin one
+(edit line `<id> id=<asset id>`) ONLY if it is
+the same kind of thing with the same silhouette, proportions, style, period
+and material as the photo; "nearly alike" is not enough (a painted modern
+chair for a rush-seat ladder-back one, an industrial sconce for a glass oil
+lamp: NO). If none is that close, replace the part with kit pieces. The
+architecture (room, walls, arch, doors, windows, stairs, beams) stays kit
+pieces: it is specific to the place.
+**BY EYE, STRUCTURE FIRST** (26/11/2026, user: "se hará a ojo el modelado,
+de lo que se trata es que sea muy parecido a nivel de estructura, no de
+detalle"). Read the photo by eye: which walls, how deep, where each big
+thing stands and how big it is against the others. The model must have the
+SAME STRUCTURE as the photo (the room's shape, the openings, the arch, the
+stair, the furniture in their places and sizes) and make full sense in 3D;
+detail is not the goal. An AI photo's perspective may be off: never copy it
+to the letter. The tool judges it the same way: the STRUCTURE (room, walls,
+arch, doors, windows, stairs, beams) must fit the photo closely; furniture
+and props only need to be ALIKE (about 20 % in size, 8 % in place) and
+never wrong in 3D. Do not spend rounds polishing a chair or a barrel.
+
+**STRUCTURE FIRST, IN CLAY; THEN MATERIALS** (26/11/2026, user: "antes de
+aplicar colores y materiales, tener la estructura de la malla de todo… igual
+100 % no, pero no distinto"). A set from a photo is built in plain grey CLAY
+(the tool sets the pass) until its STRUCTURE matches the photo: every
+structural part (room, walls, arch, doors, windows, stairs, beams) within
+about 12 % in size and 4 % in place, nothing wrong in 3D. Each build says
+`structure: NOT YET` + `structureOff` (what to fix) or `MATCHES`; then the
+NEXT build dresses it (materials and lights from the photo) and can finish.
+Spend the clay rounds on the structure only, never on colour.
+
+**THE LIGHT IS THE SET'S** (26/11/2026). The set carries its own lights
+(yours + a soft fill the tool spreads in the room); the review shows exactly
+what Braxil will show. `lightZones` lists the ninths of the photo view that
+are much darker / brighter than the photo, with the things in them: light
+them with the source the photo shows there (a lamp / light line by a window,
+a door ajar, a lamp), less power near a bright one. A zone 2.5x off blocks
+the final.
+
+**THE SET IS YOURS, THE CAMERA IS THE TOOL'S** (26/11/2026). You build the
+set in 3D BY EYE, with its own logic: the room, where each thing stands,
+its size against the others. The ROOM is built at the w= d= h= you give
+it (never re-sized by the tool: give its real proportions, a wall that
+closes it wall to wall has the room's width). The tool places each part from its box ONCE
+(its first build, or when you redraw its box) and then NEVER moves or
+resizes it. On every build it solves the ONE camera (place, heading, tilt,
+lens) from which your set looks most like the photo — all parts at once,
+the structure weighing most, the tilt kept near the photo's verticals, the
+camera inside the room (the unseen front wall follows it) — `cameraSolve`.
+`partFits` are measured from THAT camera: what is still off there is YOUR
+SET's error (a stair too narrow for the arch, furniture a third too small
+for the room): fix that part in 3D, by eye — never to copy an odd
+perspective. Give each photo only `camera: { lens }` (your estimate).
+The export is scaled to real size for the previz (`exportScale`).
+
+**RIGHT IN 3D, NOT ONLY IN THE PHOTO** (25/11/2026). A part whose rectangle
+fits the photo can still be wrong in 3D (a 3 m door 8 m deep, a flight
+floating, a door turned across the room): every part is also checked in
+3D (`issues3d`: floating, hanging on nothing, outside the room, off its
+wall or turned from it, a size that is not its kind's) and counts as OFF
+until those are gone. A door / window seen edge-on (`edgeOn`) has its width
+NOT judged: never widen it for the photo. Fix a part's place by `at=x,y,z`
+(or redraw its box to have the tool place it again), its turn by `rot=`,
+its size by its args.
+
+**THE FAST LOOP: `tweak_model3d`** (25/11/2026). After a build, fix parts
+with `tweak_model3d` { id, edit: "<one line per part still off>" } — NOT a
+build per fix, NEVER a new inventory (starting over is refused once built). It keeps the model's scene open in Blender,
+rebuilds only those parts, fits their inventory items to the photo again and
+answers in seconds with ONE image per item: [photo | model | both blended],
+cropped
+to that item's box through the photo camera, plus its fit numbers, a ready
+`fix` and its 3D issues. Correct in 3D what is off
+— place, width, depth, height, turn — and tweak again, object by object. Look at that image, adjust, tweak again: many small
+rounds. The parts are saved as you go; when the items fit, ONE
+`build_model3d` with no `edit` reviews the whole model (orbit,
+sanity, lights) and can make it final. The room is changed only by
+build_model3d.
+READ THE PHOTO BEFORE CHOOSING (a hall came out "nothing like it" from
+these): each surface gets the material the photo shows ON IT — a plaster wall
+with a brick arch is a PLASTER wall + an `arch_ring` in brick, never a brick
+wall; beams run the way the photo shows them (across the view or along it:
+`rot`); every door, window and lamp the photo shows is a part (with its
+inventory item), none left out; a wall lamp / sconce is its bracket + glass
+(`lathe`, `box`) with a small `lamp` or `light` at the flame, not one big
+glowing ball. Look at the first build's review against the photo and fix
+what reads wrong (a kind, a shape, an orientation, a missing piece) in the
+second build. Judge each part's SHAPE on its crop (photo | model): a stair climbing the
+wrong way, a squashed window, a slab for a double door, an arch ring too
+thin — fix it by its kind, its `args` (sizes, ring thickness, steps) or its
+`rot`, never by moving it; a kit piece that cannot take that shape is
+replaced by a `lathe`, `sweep` or extruded profile traced from the photo.
+An `arch_ring`'s curve is
+traced from the photo by the tool (`intrados`, folded into its args): never
+force it back to a semicircle.
+
+A SET's enclosure is ALWAYS ONE `room` part with `"at": "auto"` — never
+loose `wall` / `box` walls (refused): the tool fits its walls to the photo
+and holds every piece inside it. A `wall` part is only a partition inside
+the room (the arch's wall).
+
+THE STAGE MUST HOLD UP IN 3D, not only through the photo camera: `sanity`
+lists what is FLOATING, SUNK, OUTSIDE the room, THROUGH a wall (mesh against
+mesh) / the ceiling, a door or window WALLED IN (another wall in front of
+it), or INSIDE another piece — the photo forgives it (a part slides along its own
+ray), every other camera of the previz will not. It ALWAYS blocks `final` (no plateau excuse); fix each
+one, and LOOK at the orbit grid's views from above and the sides before
+calling anything done.
+
+EVERY PIECE IS SOMETHING THE PHOTO SHOWS: each part belongs to an
+inventory item (its own line with a box, or indented under one), or it is invented — `unlisted` in the build,
+and `final` is refused while one is left. Never a filler piece (a "return"
+wall, a patch) to close a gap: resize the pieces the photo shows until they
+meet.
+
+FINAL IS AUTOMATIC: a pass-5 build that passes every check comes back
+`final: true` (the model is done: stop and report); one that does not
+carries `finalBlockedBy` — what still blocks it, to fix in the next patch.
+Each build returns only the photo comparison, the orbit grid and the
+close-ups of the 3 worst parts: fix those first.
+
+THE TOOL SETTLES THE PIECES ITSELF before that check: a piece through a
+ROOM wall is pushed back into the room (exactly as far as it went in), one
+outside the room brought in, one floating or sunk set on the floor
+(`autoFit.changedThisBuild` lists each `settled` move). So a piece that
+REALLY goes into a room wall — a fireplace, a niche, a built-in cupboard, a
+recessed shelf, anything sunk into the masonry — MUST say so: put
+the flag `inwall` on its inventory line. Then the tool FIRST CUTS its hole in
+that wall (only as deep as the piece goes) and never pushes it out.
+Without the mark it is pushed back into the room. Doors and windows need
+no mark (they always get their opening, right through the wall). Partition
+walls (`wall` parts) are not settled: a piece through one is yours to fix.
+
+A kit call with a parameter the piece does not take (`window(sill=…)`)
+still builds, WITHOUT it, and `kitWarnings` names it and the parameters it
+does take: fix that call in the next patch.
+
+The ROOM too: a `room` part with `"at": "auto"` is sized by the tool from
+the photo's depth (width, depth, ceiling height, the camera inside, every
+floor part within it). You give the pieces' kind and rough size (`args`),
+never their coordinates.
+So the FIRST build is already pass 5 (placed, fitted, coloured, lit); the
+second patches what `partFits` still shows off; then `final`.
+
+**The model is LINES, never JSON** (25/11/2026, user: "quita el json").
+The first build gives the `inventory`: ONE LINE per thing the photo shows,
+`<id> <kind> "what it is" [x0,y0,x1,y1] key=value flags`; later changes are
+`edit` lines (in `tweak_model3d`, or `build_model3d` for many at once). JSON
+`parts` / `partsPatch` / `checklist` are refused.
+
+```
+hall room walls=#d9b88a/plaster floor=#8a4a2e/tiles ceiling=#7a5532/planks beams=6
+arch_wall wall "wall of the arch" [0.33,0.05,0.82,0.78] h=3 mat=#d9b88a/plaster
+  arch arch_ring ring=0.35 depth=0.5 mat=#9a5a3a/brick
+stair stairs "wooden staircase" [0.41,0.44,0.55,0.70] steps=7 rot=90
+newel lathe "turned newel post" [0.55,0.33,0.58,0.69] profile=[[0.09,0],[0.06,0.4],[0.09,0.8],[0.05,1.2],[0,1.35]]
+balusters cylinder "balusters" [0.57,0.20,0.73,0.49] r=0.025 h=0.8 wall
+table asset "long rustic wooden table" h=0.78 [0.00,0.69,0.69,1.00]
+lamp asset "oil lamp on iron bracket" h=0.5 [0.17,0.11,0.25,0.31] wall
+  lamp_flame lamp color=#ffb060 light_power=30
+```
+- `<id>`: lower_snake_case, stable. `<kind>`: a kit piece (room, wall, door,
+  window, arch_ring, stairs, table, chair, bench, barrel, box, cylinder,
+  sphere, lathe, extrude, sweep, beam, lamp, light, tree…) or `asset`.
+- `"what it is"`: plain words (for an `asset`: its library search).
+- `[x0,y0,x1,y1]`: its box on the photo (0..1, y DOWN, tight), by eye. A line with a box is an INVENTORY item: the tool places it
+  from that box and fits it. A line without one (the room, a loose light)
+  is a part only.
+- `key=value`: the piece's args (see "The kit"); `h= w= d= r= l=` for
+  height, width, depth, radius, length; numbers, `1,2,3` lists, `[[…]]`
+  profiles; materials `#hex/texture` (wood, planks, brick, tiles, plaster,
+  stone, cobble, metal, fabric, earth, grass, leaves, roof_tiles).
+  Left-out sizes take kit defaults — the tool sizes every part to its box —
+  so give only what shapes it (steps, ring, profile, an asset's h=).
+- `faces=camera|away|left|right`: WHICH WAY ITS FRONT LOOKS, as you see it
+  in the photo (a chair whose back is toward you faces=away; a cabinet you
+  see from the front faces=camera). The tool turns it so, from the photo
+  camera — never leave a thing with a front (chair, sofa, cabinet, car,
+  bed, fireplace) without it: its rectangle in the photo is the same back
+  to front, nothing else can tell.
+- A stair flight that starts above the floor (`at` z > 0, off a landing) is
+  built OPEN: treads on a sloped stringer, room underneath; give it
+  `railing=left|right|both` when the photo shows balusters.
+- flags: `wall` (hung off the floor: lamp, beams, shelf, window high up),
+  `inwall` (set INTO a room wall: its recess is cut), `at=x,y,z` (placed by
+  hand, not by the photo), `rot=deg`.
+- An INDENTED line is one more part of the item above (a lamp's flame, the
+  arch ring of its wall). An `arch_ring` indented under its `wall` OPENS its
+  arched hole in that wall by itself (its width / height): write no
+  `openings`.
+- `edit` lines: `barrel h=1.0` (args merged; `rot=`, `at=`, `kind=`), `chair faces=away`,
+  `stair [0.40,0.42,0.56,0.68]` (its box), `chair id=<asset id>` (pin an
+  asset), `- lamp` (remove), `+ <inventory line>` (add).
+
+Turned / curved pieces: `lathe profile=[[r,z],…]` (bottom up: baluster,
+newel, turned leg, column, vase); `sweep path=[[x,y,z],…] r=0.03` (handrail,
+pipe); `beam a=x,y,z b=x,y,z r=0.06 square=true` (post, strut, rafter);
+`arch_ring w= h= ring= depth=` (a masonry arch of voussoirs + piers: with
+its wall's arched opening of the same size); `repeat=[…]` is not needed —
+give a row as one `cylinder`/`box` line with its box, or several lines.
+A script (`scriptFile`) only as the EXTRA for a shape no kit piece has.
+
+**The tool does the precise work itself** (so a model takes 2–4 builds):
+- **AUTO-LOOK** (materials pass): every surface the photo camera sees takes
+  the photo's own colour there (its texture kind kept, or guessed from the
+  object NAME: wall, floor, beam, door, arch, stair, table…), lights are put
+  where the photo glows (flames, lamps, windows) and every light is scaled
+  to the photo's brightness. Your `pbr()` colours are the fallback for
+  surfaces the photo does not show. So: NAME the pieces, place them roughly,
+  let the tool fit and colour them.
+
+How proportions are measured (and what `final` needs):
+- **The INVENTORY of BIG parts** = the inventory lines WITH a box, from the
+  FIRST build: a set 6+ (the arch, each door and window, the stair, the
+  beams, each big piece of furniture), an object 4+ (its main masses).
+- **`partFits`**: every build projects each part through the photo camera
+  and compares it with its box: `sx` / `sy` (model size / photo size), `dx` /
+  `dy` (how far its centre is off), and a ready `fix` ("8% too WIDE, 3% of
+  the photo's height too LOW"). **Apply each fix to THAT part directly, with
+  the numbers** (scale its size by 1/sx, 1/sy; move it), never re-guess by
+  eye. A part is ok within 6 % in size and 2.5 % in place. `final` is refused
+  while one is off (unless the fits stopped improving).
+- The camera: measured by the tool (tilt from the photo's verticals, height
+  from the objects' `h=`): give only `camera: { lens }`.
+- An AI-made photo can have impossible perspective: fit each part to how the
+  photo SHOWS it (its box), even if that means a part is a little skewed;
+  never fight the camera for one part.
 
 **Speed comes from the KIT** (see "The kit"): place ready-made pieces (room,
 walls with doors / windows / arches, stairs, table, chair, barrel, house with
-its roof, ground, road…) at their real sizes. A set is a few dozen lines.
-🔴 Never write faces by hand for what the kit has, never do camera maths by
-hand (pixel grids, your own pinhole projections, vanishing points in Python),
-never measure "tone mixes" or stripes of colour: one `photo_color` per
-surface and its `texture=` kind give the look.
+its roof, ground, road…) at their real sizes, NAMED. 🔴 Never do camera maths
+by hand (pixel grids, your own pinhole projections, vanishing points in
+Python), never measure "tone mixes" or stripes of colour: one `photo_color`
+per surface and its `texture=` kind give the look.
 
-**SCULPT IN PASSES, never one big script** (user rule, 19/11/2026). Writing
-600 lines at once took 10–15 minutes of silence before anything showed, and a
-wrong proportion found then meant redoing every detail on top of it. So the
-model is roughed out and refined like a sculpture, a SHORT edit per pass,
-each pass built and looked at before the next:
+**The passes, short** (each change is `edit` lines, never the whole inventory again):
 
-1. **Blocks** (the first build within ~3 minutes): every big mass as a box /
-   kit piece at its measured size and place, the camera estimated. Check
-   ONLY proportions and positions against the photo (blend / differences).
-2. **Shapes of the big parts**: the arch's curve, the stair's flights and
-   landing, door leaves, table top and legs, roofs and facades.
-3. **Detail that reads at 2–3 m**, only where it matters: turned balusters,
-   a newel's finial, barrel hoops, window bars, studs.
-4. **Assembly** (level 2 only): the pieces built in parallel put in place.
-5. **MATERIALS, last** (see "SHAPES FIRST, THEN MATERIALS").
+1. **Blocks + proportions** (the first build within ~3 minutes): every big
+   part as a NAMED kit piece at roughly its size and place, the
+   inventory lines with their boxes. The tool fits them; you fix only what `partFits`
+   still shows off (often nothing). One or two builds.
+2. **Shapes of the big parts** (one or two builds): the arch's curve and its
+   ring, the stair's flights, door leaves, table legs, roofs. Keep the fits
+   ok.
+3. **Detail that reads at a glance only** (one build at most): a newel
+   post, a balustrade as a simple row, window bars, beams. Not carving,
+   studs, hinges or grain.
+4. **Assembly** (a set built from pieces in parallel only).
+5. **ONE materials-and-lights pass**: the tool colours the surfaces from the
+   photo and lights the set (auto-look); add `light()` only for a light the
+   photo shows that it missed; then `final`. In this pass patch ONLY
+   materials (mat / walls / floor… colours, textures) and add lights: shape
+   edits (at, rot, scale, sizes, add / remove pieces) are refused, the shapes
+   are done. At most 2 builds; the third is refused: call `final`.
+   The tool also refuses more shape builds once every part has fitted for 2
+   builds in a row, and a new `inventory` once the model has one (without `startOver`).
 
-Pass `pass: <n>` on every build. Passes 1–4 build in plain CLAY (no colour,
-no texture: the review shows only the forms). 🔴 Budgets (19/11/2026: a
-set took 16 minutes polishing its blocks and 10 more assembling): pass 1
-takes AT MOST 2 builds: roughly right is enough,
-then move on; the assembly AT MOST 3 builds. The tool says when a budget is
-spent (`passNote`).
+Pass `pass: <n>` on every build. Passes 1–4 build in plain CLAY. Do not
+chase `photoMatch` (detail / colour): it is reported, never blocking.
 
-Each pass EDITS the script (Edit a few lines or append a block), never a
-rewrite. Fix what the review shows wrong at the pass you are in before
-moving on; a later pass never starts on a wrong earlier one. Stop as soon as
-it is reasonably good (that may be after pass 2 or 3). This holds even when
-you are asked for a detailed / "improve the design" model: then you go on to
-pass 4, still pass by pass.
+## A detailed set: PIECES IN PARALLEL, then a careful ASSEMBLY
 
-## TWO LEVELS: first "it looks like it", detail ONLY when the user asks
-
-🔴 User rule (19/11/2026): a long, detailed build that still does not match
-is worse than a quick one that resembles the photo. So EVERY model (also
-"redo it from scratch", also "with detail") starts at LEVEL 1:
-
-- **Level 1, "it looks like it"** (one model-builder, ~3–5 minutes, at most
-  3–4 builds): kit blocks at their measured sizes and places, the camera
-  right (clay); then pass 5, the materials looked up on the photo; the sky
-  for an exterior. No pieces in parallel, no detail passes.
-- Then ASK THE USER, with options: "Me vale así" / "Hazlo más parecido a la
-  foto" (and, if you saw them, the 2–3 things you would improve first).
-- **Level 2, "closer to the photo"**: only on that answer, starting from the
-  level-1 model (never from scratch): the pieces that matter, in parallel,
-  and the assembly below. Then ask again.
-
-## Level 2: PIECES IN PARALLEL, then a careful ASSEMBLY
-
-Only when the user asked for more after seeing level 1: the set is refined
-by several agents at once. The CHAT that orders the
-set runs it (sub-agents cannot start sub-agents):
+Only when the USER asks for more detail after the proportions version (the
+second round): complex pieces the photo shows in detail (a staircase with
+turned balusters, a carved door, a dresser, a vehicle in it) are refined in
+parallel by the chat that orders the set (sub-agents cannot start
+sub-agents):
 
 1. **One model-builder does pass 1 (blocks) of the SET**: every big mass and
    one BOX per complex piece, at its measured size and place, the camera
-   estimated. It replies with the list of piece blocks: `{ piece id
-   ("<set>-<piece>", e.g. "zaguan-escalera"), at (bottom centre), rot,
-   size (w, d, h) }` and the photo camera in the set's frame.
+   solved, the inventory listed. It replies with the list of piece blocks:
+   `{ piece id ("<set>-<piece>", e.g. "zaguan-escalera"), at (bottom
+   centre), rot, size (w, d, h) }` and the photo camera in the set's frame.
 2. **In ONE message, in parallel**: one model-builder per complex piece
    (`kind: "object"`, `id` = its piece id, its block size as its real size,
    the set's photo as reference with the set camera and `inSet: { at, rot }`
    so the tool turns it into the piece's frame) AND one model-builder that
-   goes on with the SET's passes 2–3 (walls, floor, ceiling, arch, light),
-   keeping the piece blocks as they are. Each sculpts in passes.
+   goes on with the SET's passes 2–3 (walls, floor, ceiling, beams, arch),
+   keeping the piece blocks as they are. Each sculpts in passes until its
+   own inventory is "ok".
 3. **ASSEMBLY, with care** (one model-builder on the set, once every piece
    is final): replace each block by `place_model("<piece id>", at, rot,
    fit=(w, d, h))`, then build and check piece by piece:
@@ -105,14 +356,26 @@ set runs it (sub-agents cannot start sub-agents):
      piece, a wall, the stair), no `zFighting` with the set;
    - from the photo camera AND from the orbit views: the pieces read as one
      place with the set (same light, same colour family, same scale).
-   Fix the placement in the set script and rebuild until all of it holds;
-   then pass 5 (materials), and only then `final`. The assembly is the step that makes or breaks the
-   set: never close it on a piece that floats, sinks or clips.
+   Then pass 5 (materials and lights), and `final` once the tool accepts it.
 
-**When it is done, ASK THE USER** (one short question, in their language)
-whether the 3D works for them as it is or they want the 3D design improved,
-naming in a few words what you would improve. Improve only on their answer
-(rebuild the same `id`, final again, ask again).
+**When it is final**, tell the user in a few words that it is done and how
+close it is to the photo (`fidelity`); if `pending` lists something still
+different, name it. No question is needed.
+
+## The photo's light
+
+A set is lit like its photo, by its OWN lights, which travel with the model
+into every previz scene: `light(at, "point", color, power)` for a candle
+(~20 W), an oil lamp or lantern (~40 W), a bulb (60–150 W); `light(at,
+"spot", color, power, target=…, cone=…)` for a light that points;
+`light(at, "sun", color, 2–6, target=…)` for the daylight through a window
+or of an exterior; `lamp(at, color, light_power=W)` models a flame / bulb
+that glows AND lights. Put them where the photo has them, in the colours the
+photo shows (warm flame #ffb060, cold daylight #dfe8ff), from the materials
+pass on; the review of a lit build is rendered by them alone (plus a dim
+ambient in the photo's colour) so you see whether it is lit like the photo:
+compare the light pools, the dark corners, the warm and cold sides. Only a
+photo with no light source at all closes without them (`photoHasNoLights`).
 
 ## Workflow
 
@@ -124,38 +387,32 @@ naming in a few words what you would improve. Improve only on their answer
    on a known real size (door 2.05 m, storey 3–3.5 m, person 1.75 m, car
    4.5 × 1.8 × 1.45, F1 5.6 × 2.0 × 0.95, lane 3.5 m) and derive the rest by
    ratios in the photo. A short comment block lists the big parts.
-3. **Estimate each photo's camera** and pass it with the photo in
-   `references`: `lens` from the field of view (phone ≈ 26 mm, normal 35–50,
-   compressed 85–200), height from where the horizon crosses the subject
-   (eye level ≈ 1.6 m), `position` / `target` from where the subject sits in
-   frame. Each image ONCE, with its one camera. Optional `anchors` (6–12
-   sharp points `{ label, px:[x, y] 0..1 y down, world:[x, y, z] }`) make the
-   tool solve the camera exactly; use them only if the blend is clearly off.
+3. **Each photo's lens** in `references`: `[{ image, camera: { lens } }]`
+   (phone ≈ 26 mm, wide interior 16–24, normal 35–50, compressed 85–200).
+   No position, no anchors: the tool measures the camera (tilt from the
+   photo's verticals, height from the objects). Each image ONCE.
    Object card sheets: `front` / `side` are level elevations from far with a
    long lens (≈ 200 mm); `threeQuarter` ≈ 45° round and 25–30° above.
-4. **Write the PASS-1 script with the kit** (see "The kit", "Script
-   contract" and "SCULPT IN PASSES"): only the blocks, at their measured
-   sizes and places, in a few dozen lines, and build it at once. Later
-   passes edit this script. Hand-made geometry only for what the kit has no
-   piece for (a car body, a boat hull), and only from pass 2. Materials come LAST (pass 5): until then the build is
-   clay whatever colours the script says.
+4. **Write the model as `inventory` lines** (see "The model is LINES" and "The kit"):
+   only the big pieces, named, at their measured sizes, and build it at
+   once in PASS 5 (a set from a photo is always pass 5: the tool turns any
+   other pass into 5). Then small fixes with `tweak_model3d`, never a build
+   per fix. Hand-made geometry only for what the kit has no piece for (a
+   car body, a boat hull).
 5. **`build_model3d`** with `name` (in the user's language), a one-line
-   `description` of what this build does, `kind`, `script` / `scriptFile`,
-   `references`, and the card it belongs to (`locationId` / `objectId`).
-   Look at the review: per photo `[photo | model | blend | differences]` and
-   the orbit grid (the model from aside and from above). Fix ONLY what
-   breaks the stage: a wrong size or proportion, a big part missing or out
-   of place, something floating or broken, `zFighting` (faces on one plane
-   that flicker) or `stretchedTextures` (photo pixels smeared on a surface
-   the photo saw edge-on). Then `build_model3d { id, final: true }` with no
-   script. Each build is one PASS (see "SCULPT IN PASSES"): its one-line
-   `description` names it ("pasada 1: bloques", "pasada 2: formas del arco y
-   la escalera"…). **There is no fixed number of builds: stop when it is
-   REASONABLY good** (not perfect, but nothing left looking wrong). Fix
-   what looks wrong, never chase detail; final is refused only for
-   z-fighting or stretched textures. Then **ask the user** whether it works
-   for them or they want the 3D design improved (a model-builder sub-agent
-   cannot ask: it ends its reply with the question for the caller to ask).
+   `description` of what this build does, `kind`, `inventory` (then `edit`
+   lines), `references`, and the card it belongs to (`locationId` /
+   `objectId`). Read `partFits` and apply every `fix` to its part, with the
+   numbers; look at the review images (photo | model | blend | differences,
+   and the orbit grid) for what the fits cannot say (a part missing,
+   floating, broken). Fix every `zFighting` and `stretchedTextures`. Each
+   build is one PASS (see "The passes, short"); its one-line `description`
+   names it ("pasada 1: bloques", "pasada 1: corrijo el arco 8% más
+   estrecho"…). As soon as every part fits, the shapes and ONE materials
+   pass, then `build_model3d { id, final: true }` with no script, and tell
+   the user it is done: the proportions match the photo, and if they want
+   more detail or closer colours, that is a second round (a model-builder
+   sub-agent ends its reply with that summary for the caller).
 6. **Use it** in the scene: a prop `{ shape: "racecar", model: "<id>", … }`
    (keep the closest library `shape` as fallback; the model replaces it, at
    its modeled size; `size` scales it uniformly), or `set.model: "<id>"`
@@ -277,21 +534,10 @@ photo's own pixels on the 3D pasted whatever stood in front in the photo
    beams, the rush seat).
 3. `final` is refused on a clay build: the materials pass comes first.
 
-**PROPORTIONS PROVEN before asking the user** (user rule, 19/11/2026: "it
-looked nothing like it, and it asked me what to do"). For a SET, `final` is
-refused until the STRUCTURE is shown to match the main photo: pass 12+ `anchors`
-on `references[0]` on EVERY build from pass 1, spread over the whole photo
-(at least 7 of its 9 ninths), near and far, TWO OR MORE ON EVERY BIG PART
-(a part nobody anchored can be anywhere: a table twice its size passed with
-all anchors elsewhere): room
-corners at floor and ceiling, door and window corners, the arch's key and
-springs, the stair's first and top step, table corners, beam ends. Each
-`world` is that point ON the model (the tool checks it lies on a surface:
-`anchorsOffModel`). The tool solves the camera from them; the error must be
-under 1.2 % of the photo height on average and 2.5 % at worst. `cameraFit.worst`
-says which part is off and which way (dx, dy): move THAT part, never fudge
-the anchor. Do it in the clay passes, so the materials go on a set that is
-already right.
+**PROPORTIONS PROVEN before asking the user** (user rule, 19/11/2026): for a
+SET, `final` is refused until every big part FITS the photo (`partFits`) and
+it is right in 3D (no `issues3d`). The camera behind them is
+the tool's (no anchors).
 
 **Never show the user the review images** (orbit grids, compares,
 turnarounds) nor their paths: they are for you. The user looks at the 3D
@@ -356,18 +602,17 @@ printed thing (a poster, a framed picture, a sign) still takes
 - Otherwise only scalar material inputs (no node graphs): the export keeps
   those.
 
-## Sets: a stage that reads as the place
+## Sets: the place as the photo shows it
 
-- The big parts, at their real size and place: floor, walls (one object
-  each in an interior), ceiling and beams, arches, doors and windows (frame +
-  leaf, as openings in the walls), stairs, the main furniture, an
-  exterior's facades, roofs, chimneys, the ground and what stands on it.
-- Built from the kit; small things
-  (fittings, ornaments, every baluster, what lies on a table) only if they
-  matter to the action.
-- Materials last: `photo_color` per surface plus its `texture=` kind;
+- The big parts, at their real size and place, each a NAMED piece in the
+  inventory: floor, walls (one object each in an interior), ceiling and
+  beams, arches, doors and windows (frame + leaf, as openings in the walls),
+  stairs, the main furniture, an exterior's facades and roofs, the ground.
+- Detail only where it reads at a glance; the rest is a second round, on
+  request.
+- Materials and lights in ONE last pass: `photo_color` per surface plus its
+  `texture=` kind; `light()` / `lamp(light_power=)` for the photo's light;
   `photo_sky` for an exterior with sky.
-- A room is 10k–60k triangles; never spend builds on detail.
 
 ### Building shapes that read
 

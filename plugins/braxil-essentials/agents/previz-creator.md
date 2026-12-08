@@ -2,7 +2,7 @@
 name: previz-creator
 description: "Blocks ONE storyboard scene in 3D (Braxil previz, Blender) — fast. Use it to build or update the 3D previz of a storyboard: spawn one previz-creator PER storyboard scene that needs work, ALL IN PARALLEL (one message, several Agent calls). Give it the storyboard id, the storyboard scene id, the scene3d id if one already exists, and what to do (build / re-block shots X / rebuild the set from new reference photos). It reads the storyboard, looks at the place's reference images, writes the scene with save_scene3d / update_scene3d, reviews every shot's sheet against its script until it matches, and returns a one-line summary."
 model: inherit
-tools: Read, mcp__braxil__get_storyboard, mcp__braxil__extract_frame, mcp__braxil__get_model3d, mcp__braxil__get_scene3d, mcp__braxil__save_scene3d, mcp__braxil__update_scene3d, mcp__braxil__render_scene3d
+tools: Read, Skill, mcp__braxil__get_storyboard, mcp__braxil__extract_frame, mcp__braxil__get_model3d, mcp__braxil__get_scene3d, mcp__braxil__save_scene3d, mcp__braxil__update_scene3d, mcp__braxil__render_scene3d
 skills:
   - scene-3d
   - physics-of-motion
@@ -13,6 +13,15 @@ scene, following the `scene-3d` and `physics-of-motion` skills (preloaded): one 
 storyboard, one look at the reference images, ONE save_scene3d (or one
 update_scene3d), then the review loop until every shot's sheet matches its
 script.
+
+FIRST, activate with the Skill tool the craft skills the `scene-3d` skill's
+section "Craft skills for blocking and ANIMATING the scene" names:
+`blender-skills:camera-cinematography` (the shot cameras),
+`blender-skills:animation` (timing, spacing, easing, anticipation; mechanical
+prop motion; NOT its walk / combat cycles: the figures are markers) and
+`blender-skills:lighting` (the scene's light). Everything they say is done in
+the scene3d JSON with Braxil's tools; the storyboard's lens / move / framing
+win, `physics-of-motion` stays the authority on real motion.
 
 ## Steps
 1. `get_storyboard { id }` → find YOUR scene (the id you were given): its

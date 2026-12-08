@@ -25,6 +25,27 @@ Never hand-write scene files: use `save_scene3d` (create / replace),
 (styles + passes). The first render on a machine may download Blender
 (~400 MB) — say so if it takes a while.
 
+## 🔴 Craft skills for blocking and ANIMATING the scene (blender-skills)
+
+Before blocking or animating a scene, activate with the Skill tool, next to
+`physics-of-motion` (which stays THE authority on how things really move):
+
+| Skill | For |
+|---|---|
+| `blender-skills:camera-cinematography` | Every scene: the shot cameras. Lens feel, composition (headroom, lead room, foreground / mid / background depth, no tangents at the frame edges), motivated moves and their speed, depth of field. Read its `references/` (lenses and composition, camera moves, DoF). |
+| `blender-skills:animation` | Every scene with movement: TIMING and SPACING of each travel and action (anticipation before a start, ease in / out, arcs, overlap of a second body), and MECHANICAL animation of props (a door on its hinge, a lever, a wheel, a lid, a vehicle's parts). Its walk / run / combat cycles and rigs do NOT apply: the figures are position markers. |
+| `blender-skills:lighting` | Choosing and tuning the scene's `lighting` (preset, direction, colour, intensity) to the story's mood and the place's photo. |
+
+They speak of a "Blender MCP", keyframes, the Graph Editor and NLA strips:
+here everything is the scene3d JSON through Braxil's tools
+(`save_scene3d` / `update_scene3d`): a camera move = the shot's `camera`
+(`move` + `speed` + `ease`, or `keyframes` for a move of its own, `lens`,
+`dof` / `focus`); timing = the actions' times and speeds; a mechanical prop
+motion = the prop's actions. Skip their export, NLA and render steps.
+**The storyboard decides, they advise:** the lens, move and framing a shot
+writes are applied EXACTLY (see "Camera: describe, don't compute"); their
+craft fills in what the shot leaves open and makes it read well.
+
 ## The model: ONE set, ONE clock, N cameras
 
 A **scene** = one place + its characters + their **blocking on a single
@@ -200,7 +221,16 @@ how the set matches the photos; then `set.photoCams` checks it in the scene.
 **Modeled assets (`model`).** When an object or a place must look like ITS
 reference photos (the hero car, a specific street or circuit, a landmark),
 it is modeled once with `build_model3d` (skill `3d-modeler`, agent
-`model-builder`) and used by id: a prop `{ shape: "racecar", model: "<id>", … }`
+`model-builder`) and used by id. 🔴 Modeling ALWAYS activates the
+`blender-skills` craft skills first (`blender-skills:blender-modeler` + the
+discipline: `archviz` / `environment-artist` for a set (+ `prop-artist` for
+its detailed furniture), `vehicle-artist` / `hard-surface` / `prop-artist`
+for an object; `materials` + `lighting` at the materials pass; with photos also
+`blender-skills:blender-director` and its photo-match guide
+`reference-image-match.md`), as `3d-modeler` details; Blender goes through
+Braxil's tools (`build_model3d`), not their MCP. The tool places, fits,
+colours and lights the parts itself (`"at": "auto"`, the room included):
+2–3 builds. Used by id: a prop `{ shape: "racecar", model: "<id>", … }`
 (the model replaces the library shape at its modeled size; `size` scales it
 uniformly) or `set.model: "<id>"` (replaces the procedural floor / walls /
 ceiling; the set model is in scene coordinates). `get_model3d` lists what
@@ -470,7 +500,8 @@ new views, `previz3d.objects` lists the prop: rebuild the model from ALL the
 views, save it on the card and update `model` + `modelFrom`. When the library
 shapes and groups cannot get close enough to the photo (a very particular
 room, a distinctive object), model it with `build_model3d` (skill
-`3d-modeler`) instead of settling for an approximation.
+`3d-modeler` + the `blender-skills` craft skills it requires) instead of
+settling for an approximation.
 
 Pick a shot's camera from the photo's own viewpoint when the storyboard shot
 frames the place the same way. When NEW reference images arrive later (the
