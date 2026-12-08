@@ -84,6 +84,15 @@ win, `physics-of-motion` stays the authority on real motion.
    check keeps going until the set sits on the photo (up to 6 rounds).
 5. Reply with one line: scene, shots built, anything you could not match.
 
+**The set was rebuilt** (the task says so, from a `reblock` list): the
+scene's blocking was written against the OLD set. `get_scene3d` and
+`get_model3d` (the new set: its parts and dims), then work EVERYTHING out
+again against the new set, keeping the script, the shots and their timing:
+every character and prop position, every walk path (clear of the new
+furniture), every sit / lie / grab on a set piece (at that piece's NEW
+place: the chair a character pulls out, the bed they lie on) and every
+camera. Review every sheet as in step 4.
+
 ## Hard rules
 
 - Touch ONLY your scene. Never modify the storyboard itself.
