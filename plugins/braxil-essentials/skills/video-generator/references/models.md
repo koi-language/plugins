@@ -498,6 +498,52 @@ Every card lists that model's **hard limits (from the fal schema)** — prompt c
 - **Ref binding:** write `@ref1`, `@ref2`, … as usual; the engine turns them into `<IMAGE_REF_n>` / `<VIDEO_REF_n>` (zero-indexed, one counter per modality) after the caps. Do NOT hand-write the tags.
 - **Rejects**: startFrame, endFrame, seed, withAudio.
 
+### Happy WAN — Text-to-Video — `alibaba/happy-wan/prime/text-to-video` (default) · `alibaba/happy-wan/text-to-video` (fast/cheap)
+- text-only. Rank 6 for new clips (after Gemini Omni Flash 1.2). The newest WAN: **up to 45 s** per clip, native audio.
+- **Prime vs base (all five Happy WAN endpoints):** same parameters. **Prime** (`alibaba/happy-wan/prime/…`) is the quality tier and the DEFAULT; the base slug only when the user asks for speed or low cost. Pricing (fal): Prime $0.28/s at 1080p ($0.14 @720p, $0.068 @480p) vs base $0.20/s ($0.10, $0.05); source and reference videos are billed on top.
+
+| `video` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| prompt | required | string ≤25000 chars | |
+| aspectRatio | optional | `21:9·16:9·4:3·1:1·3:4·9:16` | omit → adaptive. |
+| duration | optional | 2–45 s (clamped) | omit → 5s. |
+| resolution | optional | `480p·720p·1080p` | omit → 1080p. `2k`/`4k` fold down to 1080p. |
+| withAudio | optional | true/false | omit → audio on. |
+
+- **Rejects**: startFrame, endFrame, referenceImages, referenceVideos, seed.
+
+### Happy WAN — Image-to-Video — `alibaba/happy-wan/prime/image-to-video` (default) · `alibaba/happy-wan/image-to-video` (fast/cheap)
+- needs `startFrame` + `prompt`; optional `endFrame` (first-and-last-frame).
+
+| `video` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| prompt | required | string ≤25000 chars | the motion to generate. |
+| startFrame | required | image | literal first frame. |
+| endFrame | optional | image | literal last frame. |
+| aspectRatio | optional | `21:9·16:9·4:3·1:1·3:4·9:16` | omit → adaptive (follows the image). |
+| duration | optional | 2–45 s (clamped) | omit → 5s. |
+| resolution | optional | `480p·720p·1080p` | omit → 1080p. |
+| withAudio | optional | true/false | omit → audio on. |
+
+- **Rejects**: referenceImages, referenceVideos, seed.
+
+### Happy WAN — Reference-to-Video — `alibaba/happy-wan/prime/reference-to-video` (default) · `alibaba/happy-wan/reference-to-video` (fast/cheap)
+- composes from `referenceImages` (≤50), `referenceVideos` (≤10, each 2–45 s, **≤45 s in total**, 24–60 fps, ≤100 MB) and `referenceAudio` (one wav/mp3, 2–45 s).
+
+| `video` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| prompt | required | string ≤25000 chars; write `@refN` and the engine rewrites it | e.g. "@ref1 walks past @ref3". |
+| referenceImages | optional | up to 50 images | |
+| referenceVideos | optional | up to 10 clips, ≤45 s together | their duration is billed on top of the output. |
+| referenceAudio | optional | one wav/mp3, 2–45 s | |
+| aspectRatio | optional | `21:9·16:9·4:3·1:1·3:4·9:16` | omit → adaptive (follows the refs). |
+| duration | optional | 2–45 s (clamped) | omit → 5s. |
+| resolution | optional | `480p·720p·1080p` | omit → 1080p. |
+| withAudio | optional | true/false | omit → audio on. |
+
+- **Ref binding:** `@refN` counts images first, then videos, then the audio; the engine turns them into the model's "Image N" / "Video N" / "Audio N" (one-indexed, one counter per modality). Do NOT hand-write those names.
+- **Rejects**: startFrame, endFrame, seed.
+
 ### Kling v3 Standard — Motion-Control — `fal-ai/kling-video/v3/standard/motion-control`
 - motion transfer. ⚠ **Requires a reference motion video + `characterOrientation`, which the `video` tool does NOT expose (no `referenceVideos`/`characterOrientation` params).** Effectively not usable through the standard MCP `video` tool right now — do not pick it unless a dedicated path provides those inputs.
 
@@ -505,7 +551,7 @@ Every card lists that model's **hard limits (from the fal schema)** — prompt c
 
 ## Edit / extend — operation `"edit"` / `"extend"` (YOU pass `model`)
 
-Pass `sourceVideo` + `prompt` + `model`. Defaults: edit → `google/gemini-omni-flash/v1.2/edit`; extend → `google/gemini-omni-flash/v1.2/extend` (`blackforestlabs/flux-3/extend-video` for an extension over 10 s). Older Omni Flash versions (v1, 1.1): never, unless the user names them.
+Pass `sourceVideo` + `prompt` + `model`. Defaults: edit → `google/gemini-omni-flash/v1.2/edit` (`alibaba/happy-wan/prime/edit-video` for a source over 15 s); extend → `google/gemini-omni-flash/v1.2/extend` (`blackforestlabs/flux-3/extend-video` for an extension of 10–20 s, `alibaba/happy-wan/prime/extend-video` for 20–45 s). Older Omni Flash versions (v1, 1.1): never, unless the user names them.
 
 ### Gemini Omni Flash — Video Edit — `google/gemini-omni-flash/edit`  *(operation `"edit"`)*
 | `video` param | Req? | Accepted values | Notes |
@@ -595,6 +641,17 @@ Change a clip's **aspect ratio**, outpainting the newly exposed areas.
 - **Limits (fal schema):** source MP4 <50 MB & <15 s. no `seed`. **Rejects**: startFrame, endFrame, referenceImages.
 - **Pricing (fal):** $0.41/s @720p, $0.53/s @1080p (pricier than the other Flux 3 endpoints).
 
+### Happy WAN — Video Edit — `alibaba/happy-wan/prime/edit-video` (default) · `alibaba/happy-wan/edit-video` (fast/cheap)  *(operation `"edit"`)*
+The editor for a **long source (up to 45 s)**; Gemini Omni Flash 1.2 stays the default for anything up to 15 s.
+| `video` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| operation | required | `"edit"` | |
+| sourceVideo | required | path/@mention to the clip, ≤45 s | the model calls it "Video 1". Its length is billed on top of the output. |
+| prompt | required | edit instruction ≤25000 chars | e.g. "convert the scene to claymation". |
+| resolution | optional | `480p·720p·1080p` | omit → 1080p. |
+| withAudio | optional | true/false | omit → audio on. |
+- Output length follows the source. **Rejects**: aspectRatio, duration, startFrame, endFrame, seed.
+
 ### Gemini Omni Flash 1.2 — Extend Video — `google/gemini-omni-flash/v1.2/extend`  *(operation `"extend"`)*
 | `video` param | Req? | Accepted values | Notes |
 |---|---|---|---|
@@ -605,6 +662,18 @@ Change a clip's **aspect ratio**, outpainting the newly exposed areas.
 | resolution | optional | `360p·720p·1080p·4k` | omit → 720p. |
 - The saved file is always source + extension. **Rejects**: aspectRatio, startFrame, endFrame, referenceImages, seed, withAudio.
 - 📖 **Usage guide → `references/usage/gemini-omni.md`**.
+
+### Happy WAN — Extend Video — `alibaba/happy-wan/prime/extend-video` (default) · `alibaba/happy-wan/extend-video` (fast/cheap)  *(operation `"extend"`)*
+The extender for **long extensions (20 to 45 s)**.
+| `video` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| operation | required | `"extend"` | |
+| sourceVideo | required | path/@mention to the clip | billed on top of the output. |
+| prompt | required | how the clip continues, ≤25000 chars | |
+| duration | optional | 2–45 s (clamped) | the EXTENSION length, not the total. omit → 5s. |
+| resolution | optional | `480p·720p·1080p` | omit → 1080p. |
+| withAudio | optional | true/false | omit → audio on. |
+- The model returns only the new segment; the saved file is always source + extension. **Rejects**: aspectRatio, startFrame, endFrame, referenceImages, seed.
 
 ---
 
