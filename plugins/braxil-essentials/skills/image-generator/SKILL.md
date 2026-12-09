@@ -22,7 +22,7 @@ The gateway hard-errors on an unknown slug and silently drops fields a model doe
 - `width` + `height` — an **exact pixel canvas** (both required together), used instead of the `resolution` label when you need a precise size. **Only the Seedream family and Qwen-Image-Edit honour them**; every other model ignores them and uses `aspectRatio`/`resolution`. Each model caps the **total AREA** (not per-side): Seedream edit tops at ~4.2 MP (= 2048²), so one side may exceed 2048 if the other shrinks (`4096×1024` ✓), but true 4K (~8.3 MP) does not fit — edit then upscale, or use a 4K-capable text-to-image model. Nothing is clamped client-side; the provider enforces its own area/aspect limits. Video has no width/height (its models size by `resolution` tier + `aspectRatio`). **If the user asks for an exact pixel size on a model WITHOUT `width`/`height`, do NOT render at the default and shrink — approximate it with the closest `resolution` label + closest `aspectRatio`; see the "Exact pixel size requested" section below.**
 - `quality` — sampling effort (`low | medium | high | auto`), decoupled from pixel count. **Only some models consume it** (their table lists it); most ignore it. `low` for thumbnails, `high` for finals.
 - `n` — number of images. **Max is per-model** (see the table — commonly 4, some 6).
-- `seed` — reproducibility seed: same seed + same prompt ⇒ the same image **on models that honour it** (Krea 2 Turbo and the Nano-Banana 2 / 2.1 / Pro models; GPT Image 2.x and Seedream Lite ignore it). Omit for a fresh random result.
+- `seed` — reproducibility seed: same seed + same prompt ⇒ the same image **on models that honour it** (Krea 2 Turbo and the Nano-Banana 2 / 2.1 / 3 / Pro models; GPT Image 2.x and Seedream Lite ignore it). Omit for a fresh random result.
 - `referenceImages` — file paths / attachment IDs (`att-N`) / `@mention` handles, OR objects `{ alias, path }`. **Prefer aliased objects** and refer to them by alias in the prompt ("paint the `logo` onto the `mug`"). **Only edit / outpaint / bg-remove models accept refs, and the max count is per-model** — text-to-image models reject them.
 - `outputFormat` — **per-model** (most do `png/jpeg/webp`; some only `png/jpeg` — the table lists it). Default png.
 - `cameraAngles` — `{ horizontal?, vertical?, zoom? }` — ONLY for a different camera angle of an existing image; consumed only by a camera-rotation model (its card lists `cameraAngles` support). At least one axis; omitted axes stay at the model default.
@@ -70,7 +70,11 @@ The `generate_image` `model` param covers **generation** and **editing** only. P
 | Operation | Tool | Send |
 |---|---|---|
 | Text-to-image | `generate_image` (`model` from `image_generation`) | `prompt` (+aspectRatio/resolution/n) |
-| Edit / image-to-image | `generate_image` (`model` from `image_editing`) | `prompt` + `referenceImages` |
+| Edit / image-to-image | `generate_image` (`model` = `google/nano-banana-3/edit`) | `prompt` + `referenceImages` |
+| Editable SVG / vector graphic | `generate_image` (`model` = `google/nano-banana-3/svg-layering`) | `prompt` (+`referenceImages`) |
+| Image from a video (poster, summary still, clean moment) | `generate_image` (`model` = `google/nano-banana-3/video-to-image`) | `prompt` + `extraParams.video_url` (≤ 15 MB) |
+| Split an image into layers | `generate_image` (`model` = `google/nano-banana-3/layer-decomposition`) | `referenceImages` (1) (+`n` 3–6 or `extraParams.layers`) |
+| Depth / normals / instance-mask map | `generate_image` (`model` = `google/nano-banana-3/dense-perception`) | `referenceImages` (1) + `extraParams.task` |
 | Camera angle of an image | `generate_image` (`model` = `fal-ai/qwen-image-edit-2511-multiple-angles`) | `referenceImages` (1) + `cameraAngles` |
 | Outpaint / extend the canvas | `outpaint_image`, `model` = `fal-ai/flux-2-pro/outpaint` | `image` + `padTop/padBottom/padLeft/padRight` (+`prompt`) |
 | Upscale | `upscale_image`, `model` = `fal-ai/topaz/upscale/image` | `image` (+`upscaleFactor`/`prompt`/`creativity`/`faceEnhancement`) |
@@ -83,9 +87,11 @@ The `generate_image` `model` param covers **generation** and **editing** only. P
 **🔴 HIGHEST QUALITY WINS, across ALL models (user rule).** The DEFAULT for every operation is ALWAYS the highest-quality model that can do it, per the **QUALITY RANKING** below. Go down the ranking ONLY when: the higher model cannot do the operation / input shape (check its card), the user names another model, or the user explicitly asks for speed, low cost or a throwaway draft. When a model is added to the catalog, PLACE IT IN THE RANKING in the same change (and say its rank on its card in `references/models.md`).
 
 **QUALITY RANKING (best first):**
-- Text-to-image and edit / image-to-image: **1. GPT Image 2.6 Sunburst** (`openai/gpt-image-2.6/sunburst/text-to-image`, `…/sunburst/edit`), the best image model (user decision). Every other image model ranks below it and is used only under the exceptions listed further down. Edit / image-to-image **2. FLUX 3 Edit** (`blackforestlabs/flux-3/edit-image`): precise local edits, up to 10 references, native 4K; used when the user asks for Flux. Nano Banana edits: **Nano Banana 2.1 Edit** (`google/nano-banana-2.1/edit`) is the newest, used when the user asks for Nano Banana.
-- **More pixels / 4K (user rule):** the image is final and only needs more pixels → `upscale_image` with **Topaz** (faithful: it does not redraw the picture). The image is being changed anyway → ONE edit with **GPT Image 2.6 Sunburst edit at `resolution: "ultra"`** (4K). NEVER use Nano Banana or any other edit model to "upscale": an edit model redraws the whole image.
-- Upscale: **1. Topaz** (`fal-ai/topaz/upscale/image`, faithful) · 2. Recraft Creative Upscale (`fal-ai/recraft/upscale/creative`) only when the user wants the upscaler to invent new detail.
+- Text-to-image: **1. GPT Image 2.6 Sunburst** (`openai/gpt-image-2.6/sunburst/text-to-image`), the best text-to-image model (user decision). **2. Nano Banana 3** (`google/nano-banana-3`): when the user asks for Nano Banana, or needs 8K.
+- 🔴 Edit / image-to-image: **1. Nano Banana 3 Edit** (`google/nano-banana-3/edit`), THE FAVOURITE EDIT MODEL (user decision): every edit of an existing image goes to it by default. **2. GPT Image 2.6 Sunburst Edit** (`openai/gpt-image-2.6/sunburst/edit`): when the user asks for GPT Image, or Nano Banana 3 cannot do the job (check its card). **3. FLUX 3 Edit** (`blackforestlabs/flux-3/edit-image`): when the user asks for Flux. Older Nano Banana edits (2, 2.1, Pro) only when named.
+- Special Nano Banana 3 operations (one model each, through `generate_image`; see their cards): an editable **SVG / vector** graphic → `google/nano-banana-3/svg-layering`; an image made **from a video** → `google/nano-banana-3/video-to-image`; split an image into **layers** → `google/nano-banana-3/layer-decomposition`; a **depth / normals / instance-mask map** → `google/nano-banana-3/dense-perception`.
+- **More pixels / 4K (user rule):** the image is final and only needs more pixels → `upscale_image` with **Topaz** (faithful: it does not redraw the picture). The image is being changed anyway → ONE edit with **Nano Banana 3 Edit at `resolution: "ultra"`** (4K; `"8k"` for 8K). NEVER use an edit model just to "upscale": an edit model redraws the whole image.
+- Upscale: **1. Topaz** (`fal-ai/topaz/upscale/image`, faithful) · 2. Nano Banana 3 Upsample (`google/nano-banana-3/upsample`, keeps composition; the pick for an **8K** target) · 3. Recraft Creative Upscale (`fal-ai/recraft/upscale/creative`) only when the user wants the upscaler to invent new detail.
 - Background removal: **1. Bria** (`fal-ai/bria/background/remove`) · 2. Pixelcut (`pixelcut/background-removal`).
 - Outpaint: **1. Flux 2 Pro outpaint** (`fal-ai/flux-2-pro/outpaint`) · 2. Bria Expand (`fal-ai/bria/expand`).
 - Camera rotation, masked removal: one model each.
@@ -95,18 +101,18 @@ The `generate_image` `model` param covers **generation** and **editing** only. P
 
 **🔴 BEST QUALITY WINS within the same version (user rule).** When the newest version comes in several variants (quality vs speed / cost: Sunburst vs Flare, Pro vs Lite / Standard / Turbo / Fast / Mini, Max vs base…), the DEFAULT is ALWAYS the highest-quality variant. Pick a faster or cheaper variant ONLY when the user explicitly asks for speed or low cost, or for a throwaway draft.
 
-**DEFAULT MODEL — always GPT Image 2.6 unless a concrete reason below forces another.** It has two variants: **Sunburst = best quality**, **Flare = speed**. 🔴 **QUALITY FIRST by default: use Sunburst.** Use Flare ONLY when the user explicitly asks for speed ("rápido", "quick draft", "a quick test") or for a throwaway preview.
-- **Text-to-image** → `openai/gpt-image-2.6/sunburst/text-to-image` (fast: `openai/gpt-image-2.6/flare/text-to-image`).
-- **Edit / image-to-image** → `openai/gpt-image-2.6/sunburst/edit` (fast: `openai/gpt-image-2.6/flare/edit`).
-- GPT Image 2 and 2.5 are OLDER versions: never pick them unless the user names them.
+**DEFAULT MODELS: Nano Banana 3 Edit for edits, GPT Image 2.6 Sunburst for text-to-image, unless a concrete reason below forces another.**
+- **Edit / image-to-image** → `google/nano-banana-3/edit` (user's favourite for editing).
+- **Text-to-image** → `openai/gpt-image-2.6/sunburst/text-to-image`. GPT Image 2.6 has two variants: **Sunburst = best quality**, **Flare = speed**; use Flare (`openai/gpt-image-2.6/flare/text-to-image`) ONLY when the user explicitly asks for speed ("rápido", "quick draft") or a throwaway preview.
+- GPT Image 2 and 2.5, Nano Banana 2 / 2.1 / Pro are OLDER versions: never pick them unless the user names them.
 
-Reach for GPT Image 2.6 first, every time. Do NOT switch to Nano-Banana, Seedream, Krea, Qwen, Bria or any other model just because it "might look better" or "is newer" — that is exactly the wrong reason. Only deviate when ONE of these is true:
+Reach for these defaults first, every time. Do NOT switch to another model just because it "might look better" or "is newer": that is exactly the wrong reason. Only deviate when ONE of these is true:
 
-1. **The operation is impossible on GPT Image 2.6.** Camera-rotation (`fal-ai/qwen-image-edit-2511-multiple-angles`), an exact-pixel canvas (Seedream family / Qwen-Image-Edit accept explicit `width`+`height`), or the separate no-model tools (outpaint, upscale, background-removal). If GPT Image 2.6 cannot physically do it, use the one model that can.
-2. **The user explicitly names another model** ("use Nano-Banana", "hazla con Seedream"). Honour the request.
-3. **A catalog Label matches a genuinely specialized style the user asked for** AND GPT Image 2.6 is not itself labelled for it — e.g. the user asks for `manga`/`anime`/`watercolor`/`logo` and another model carries that exact label. A generic "realistic photo / recreate this / make an image" request is NOT a specialized style — keep GPT Image 2.6.
+1. **The operation is impossible on the default.** Camera-rotation (`fal-ai/qwen-image-edit-2511-multiple-angles`), an exact-pixel canvas (Seedream family / Qwen-Image-Edit accept explicit `width`+`height`), or the separate no-model tools (outpaint, upscale, background-removal). If GPT Image 2.6 cannot physically do it, use the one model that can.
+2. **The user explicitly names another model** ("use GPT Image", "hazla con Seedream"). Honour the request.
+3. **A catalog Label matches a genuinely specialized style the user asked for** AND the default is not itself labelled for it (e.g. `manga`/`anime`/`watercolor`/`logo` and another model carries that exact label). A generic "realistic photo / recreate this / make an image" request is NOT a specialized style: keep the default. A request for a VECTOR / SVG graphic goes to `google/nano-banana-3/svg-layering`.
 
-If none of the three applies, use GPT Image 2.6. When in doubt, GPT Image 2.6.
+If none of the three applies, use the default. When in doubt, the default.
 
 - Compare the candidates' cards in `references/models.md` only for the parameters GPT Image 2.6 accepts/rejects (aspect ratios, resolution ceiling, output formats, `quality`). Only the GPT Image 2 / 2.5 / 2.6 families read `quality` (`xhigh`/`max` only on 2.5 / 2.6).
 - **What the labels mean.** A model's labels (the Catalog table's **Labels** column) mark the content/subject/style it is best-suited for. They only override the GPT Image 2.6 default under exception 3 above — a specialized style the user explicitly asked for that GPT Image 2 isn't labelled for. Never let a label pull you off GPT Image 2.6 for a generic request.

@@ -129,6 +129,22 @@ Background-removal, outpaint and upscale are **separate tools**; you still pass 
 - **Limits (fal schema):** `prompt` **3–50000 chars**; `n` 1–4.
 - **Rejects**: referenceImages, cameraAngles, quality. `**seed` — honoured** (reproducibility).
 
+### Nano Banana 3: `google/nano-banana-3`  *(text-to-image; NEWEST Nano Banana)*
+
+- Google Nano Banana 3 · text-to-image, reasons before drawing (sent at its highest thinking level) · no references. Up to **8K** (by pixel area: 8K at 16:9 = 10880×6120). Billed by tokens: the resolution drives the cost. QUALITY RANKING: text-to-image below GPT Image 2.6 Sunburst; the pick when the user asks for Nano Banana or needs 8K.
+
+| `generate_image` param | Req?     | Accepted values                                                   | Notes |
+| ---------------------- | -------- | ----------------------------------------------------------------- | ----- |
+| prompt                 | required | string                                                            | English. |
+| aspectRatio            | optional | `auto·21:9·16:9·3:2·4:3·5:4·1:1·4:5·3:4·2:3·9:16·4:1·1:4·8:1·1:8` | `auto` lets the model decide from the prompt. |
+| resolution             | optional | `low/medium`→1K · `high`→2K · `ultra`→4K · `8k`→8K                | default 1K. An 8K png is ~100 MB: use `jpeg` at 8K unless lossless is needed. |
+| outputFormat           | optional | `png·jpeg·webp`                                                   | default png. |
+| n                      | optional | 1–4                                                               | |
+| seed                   | optional | integer                                                           | honoured. |
+
+- **Extra params** (via `extra_params`): `background` (`auto`·`transparent`·`opaque`; `transparent` needs `png` and gives a true RGBA cut-out), `enable_web_search` / `enable_image_search` (bool, grounding on current info or real images), `system_prompt` (string).
+- **Rejects**: referenceImages (use the Edit endpoint), cameraAngles, quality, width+height.
+
 ### Seedream 5 Lite — `fal-ai/bytedance/seedream/v5/lite/text-to-image`  *(text-to-image)*
 
 - cheap/fast Seedream 5 Lite · no references.
@@ -282,7 +298,7 @@ Background-removal, outpaint and upscale are **separate tools**; you still pass 
 - **Limits (fal schema):** `prompt` **1–32000 chars**; `referenceImages` **≤16**; `n` 1–10.
 - *Not settable via the tool:* `maskImage` (masked inpaint is NOT exposed by `generate_image`). `seed` accepted but IGNORED.
 
-### ~~Nano Banana 2 — Edit~~ — `fal-ai/nano-banana-2/edit`  *(image-to-image; OLDER version: use Nano Banana 2.1 Edit unless the user names this one)*
+### ~~Nano Banana 2 — Edit~~ — `fal-ai/nano-banana-2/edit`  *(image-to-image; OLDER version: use Nano Banana 3 Edit unless the user names this one)*
 
 - edit · **needs** `referenceImages`.
 
@@ -300,7 +316,25 @@ Background-removal, outpaint and upscale are **separate tools**; you still pass 
 - **Limits (fal schema):** `prompt` **3–50000 chars**; `n` 1–4.
 - **Rejects**: cameraAngles, quality. `safetyTolerance` is not a tool param. `**seed` — honoured** (reproducibility).
 
-### Nano Banana 2.1 — Edit — `google/nano-banana-2.1/edit`  *(image-to-image; NEWEST Nano Banana: replaces Nano Banana 2 Edit)*
+### Nano Banana 3 Edit: `google/nano-banana-3/edit`  *(image-to-image; QUALITY RANKING: edit #1, THE DEFAULT EDIT MODEL)*
+
+- Google Nano Banana 3 · edit and multi-reference composition, reasons before drawing (sent at its highest thinking level) · **needs** `referenceImages`. Up to **8K**. Billed by tokens: the resolution drives the cost.
+
+| `generate_image` param | Req?     | Accepted values                                                   | Notes |
+| ---------------------- | -------- | ----------------------------------------------------------------- | ----- |
+| prompt                 | required | string                                                            | the edit instruction, English. Refer to the references by alias / order. |
+| referenceImages        | required | 1–14 images                                                       | the FIRST one is the base image. |
+| aspectRatio            | optional | `auto·21:9·16:9·3:2·4:3·5:4·1:1·4:5·3:4·2:3·9:16·4:1·1:4·8:1·1:8` | default `auto` = match the input. Another value reframes. |
+| resolution             | optional | `low/medium`→1K · `high`→2K · `ultra`→4K · `8k`→8K                | edits keep the master's size by themselves (see the SKILL's edit mode); set it only to change the resolution. |
+| outputFormat           | optional | `png·jpeg·webp`                                                   | default png. |
+| n                      | optional | 1–4                                                               | |
+| seed                   | optional | integer                                                           | honoured. |
+
+- **Extra params** (via `extra_params`): `background` (`auto`·`transparent`·`opaque`; `transparent` needs `png`), `enable_web_search` / `enable_image_search` (bool), `system_prompt` (string), `pdf_url` (a PDF as extra context, http(s) URL, max 15 MB).
+- **Masked edit:** the endpoint takes a binary mask (white = editable, black = kept) but `maskImage` is not a `generate_image` param.
+- **Rejects**: cameraAngles, quality, width+height.
+
+### ~~Nano Banana 2.1 Edit~~: `google/nano-banana-2.1/edit`  *(image-to-image; OLDER version: use Nano Banana 3 Edit unless the user names this one)*
 
 - Google Nano Banana 2.1 · edit and multi-reference composition, the model reasons before drawing (sent at its highest thinking level) · **needs** `referenceImages`. Up to 4K. Billed by tokens: the resolution drives the cost.
 
@@ -386,7 +420,7 @@ Background-removal, outpaint and upscale are **separate tools**; you still pass 
 - **Limits (fal schema):** `prompt` **3–5000 chars**; `referenceImages` exactly 1; `n` 1–4.
 - **Rejects / ignored**: `seed` (no reproducibility), `resolution` / `width`+`height` / `quality` (no size knobs — output size follows the input/aspect), cameraAngles, maskImage.
 
-### FLUX 3 Edit — `blackforestlabs/flux-3/edit-image`  *(image-to-image; QUALITY RANKING: edit #2, below GPT Image 2.6 Sunburst)*
+### FLUX 3 Edit — `blackforestlabs/flux-3/edit-image`  *(image-to-image; QUALITY RANKING: edit #3, below Nano Banana 3 Edit and GPT Image 2.6 Sunburst Edit)*
 
 - Black Forest Labs FLUX 3 · precise local edits that leave the rest of the image alone, and composition of up to **10 references** into one image · **needs** `referenceImages` (1–10). Native 2K and 4K. $0.048 per 1 MP image (1K); price grows with the resolution.
 
@@ -431,6 +465,71 @@ Background-removal, outpaint and upscale are **separate tools**; you still pass 
 - **Where does the mask come from?** The agent BUILDS it with any edit model first — e.g. GPT Image 2 Edit with the source as reference and a prompt like *"Output a black-and-white mask of this image at the exact same dimensions: the `<object>` as a solid WHITE silhouette, everything else solid BLACK. No gray, no anti-aliasing halo, no other content."* — then passes `[source, that mask]` here. Make the white region slightly GENEROUS (cover shadows/reflections of the object) for clean removal.
 - Prefer this over a prompted edit ("remove the X") when the edit model keeps regenerating the whole image or drifting the scene: this endpoint touches ONLY the white region and leaves every other pixel byte-identical.
 
+### Nano Banana 3 SVG Layering: `google/nano-banana-3/svg-layering`  *(text-to-SVG: editable vector graphic)*
+
+- Generates a **self-contained, editable, layered SVG** (logos, icons, flat illustrations, infographic pieces, UI graphics) plus a flattened PNG preview. Use it when the user wants a VECTOR / SVG / an editable logo or graphic; not for photos. `images[]` comes back as `[the .svg, the .png preview]`: deliver the `.svg`.
+
+| `generate_image` param | Req?     | Accepted values                                                   | Notes |
+| ---------------------- | -------- | ----------------------------------------------------------------- | ----- |
+| prompt                 | required | string                                                            | the graphic to draw, English (literal text on it in quotes, verbatim). |
+| referenceImages        | optional | 0–14 images                                                       | style / content guides (e.g. a sketch of the logo). |
+| aspectRatio            | optional | `auto·21:9·16:9·3:2·4:3·5:4·1:1·4:5·3:4·2:3·9:16·4:1·1:4·8:1·1:8` | |
+| resolution             | optional | `low/medium`→1K · `high`→2K · `ultra`→4K · `8k`→8K                | size of the PNG preview only (the SVG is resolution-free). |
+| seed                   | optional | integer                                                           | honoured. |
+
+- **Extra params**: `system_prompt` (string).
+- **Rejects**: n (one SVG per call), outputFormat, cameraAngles, quality, width+height.
+
+### Nano Banana 3 Video to Image: `google/nano-banana-3/video-to-image`  *(image from a VIDEO as context)*
+
+- Makes an image using a **video** as multimodal context: a still that summarises the clip, a poster or thumbnail of it, a clean frame of a moment that is blurry in the footage, a character / object / place pulled from the video into a new picture. Not a frame grab (for an exact frame use `extract_frame`).
+
+| `generate_image` param | Req?     | Accepted values                                                   | Notes |
+| ---------------------- | -------- | ----------------------------------------------------------------- | ----- |
+| prompt                 | required | string                                                            | what image to make from the video, English. |
+| extra_params.video_url | required | local video path, http(s) URL or YouTube URL                      | **max 15 MB** (a local file over it is refused: trim / re-encode first). A local path is sent inline by the tool. |
+| referenceImages        | optional | 0–14 images                                                       | combined with the video context. |
+| aspectRatio            | optional | `auto·21:9·16:9·3:2·4:3·5:4·1:1·4:5·3:4·2:3·9:16·4:1·1:4·8:1·1:8` | |
+| resolution             | optional | `low/medium`→1K · `high`→2K · `ultra`→4K · `8k`→8K                | default 1K. |
+| outputFormat           | optional | `png·jpeg·webp`                                                   | |
+| n                      | optional | 1–4                                                               | |
+| seed                   | optional | integer                                                           | honoured. |
+
+- **Extra params**: `video_url` (required, above), `enable_web_search` (bool), `system_prompt` (string).
+- **Rejects**: cameraAngles, quality, width+height.
+
+### Nano Banana 3 Dense Perception: `google/nano-banana-3/dense-perception`  *(analysis map: depth / normals / instance masks)*
+
+- Turns a photo into a **lossless PNG perception map aligned 1:1 with it**: `metric_depth` (rainbow gradient, near → far in metres), `surface_normals` (camera-space RGB normal map) or `instance_segmentation` (each instance a flat colour). For 3D, relighting, compositing guides and masks; it does not make a picture to show.
+
+| `generate_image` param | Req?     | Accepted values                                                   | Notes |
+| ---------------------- | -------- | ----------------------------------------------------------------- | ----- |
+| referenceImages        | required | exactly 1 image                                                   | the photo to analyse. |
+| extra_params.task      | required | `instance_segmentation·metric_depth·surface_normals`              | the map to make. |
+| extra_params.target    | optional | string                                                            | object category for `instance_segmentation` (`car`, `person`…). |
+| prompt                 | optional | string                                                            | steering for ambiguous geometry ("treat the glass as opaque", "ignore the paper creases"). |
+| aspectRatio            | optional | as Nano Banana 3                                                  | default `auto` (keep it: the map must align with the photo). |
+| resolution             | optional | `low/medium`→1K · `high`→2K · `ultra`→4K · `8k`→8K                | default 2K. |
+| seed                   | optional | integer                                                           | |
+
+- **Rejects**: n, outputFormat (always lossless PNG), cameraAngles, quality.
+
+### Nano Banana 3 Layer Decomposition: `google/nano-banana-3/layer-decomposition`  *(split an image into layers)*
+
+- Splits a picture into **3–6 full-canvas, registered PNG layers**: layer 0 = the clean background (what was behind the elements, inpainted), layers 1..N = each foreground element on transparency. For animating parts of a still (parallax, a character over a background), moving or swapping an element, or handing layers to a designer. Raster layers, not vectors (for vectors: SVG Layering). `images[]` comes back in z-order, background first: look at them before compositing (the inpainted background can contain invented content).
+
+| `generate_image` param | Req?     | Accepted values                                                   | Notes |
+| ---------------------- | -------- | ----------------------------------------------------------------- | ----- |
+| referenceImages        | required | exactly 1 image                                                   | |
+| n                      | optional | 3–6                                                               | number of layers (default 4) when `extra_params.layers` is not given. |
+| extra_params.layers    | optional | 3–6 strings, in order                                             | what each layer holds: `["background without the people", "the woman", "the dog"]`. First = background. Overrides `n`. |
+| prompt                 | optional | string                                                            | extra instructions ("keep the text out of the foreground layers"). |
+| aspectRatio            | optional | as Nano Banana 3                                                  | default `auto`; keep the source's ratio or the layers drift. |
+| resolution             | optional | `low/medium`→1K · `high`→2K · `ultra`→4K · `8k`→8K                | default 2K. |
+| seed                   | optional | integer                                                           | |
+
+- **Rejects**: outputFormat (always PNG), cameraAngles, quality.
+
 ---
 
 ## Image operations handled by DEDICATED tools (pass `model` anyway)
@@ -440,6 +539,7 @@ These do NOT go through `generate_image`, but ALWAYS pass `model` (the top of th
 - **Remove background** → `background_removal({ image, model: "fal-ai/bria/background/remove" })`. Returns a transparent PNG. No other params.
 - **Outpaint / extend the canvas** → `outpaint_image({ image, model: "fal-ai/flux-2-pro/outpaint", padTop?, padBottom?, padLeft?, padRight?, prompt? })`. `prompt` describes only the NEW margins; per-side pad in pixels, **each side 0–2048** (fal schema max).
 - **Upscale** → `upscale_image({ image, model: "fal-ai/topaz/upscale/image", upscaleFactor 1–4 (default 2), prompt?, creativity 0–1?, faceEnhancement?, outputFormat png/webp/jpeg })`. `prompt`/`creativity` only affect generative upscalers.
+- **Upscale with Nano Banana 3 Upsample** → `upscale_image({ image, model: "google/nano-banana-3/upsample", upscaleFactor?, outputFormat? })`. Keeps the composition and the aspect ratio, outputs a 2K / 4K / 8K tier picked from source size × `upscaleFactor` (8K only from a source of ≥ ~2K). No prompt, no creativity, no face enhancement. Rank 2 after Topaz; the pick when the target is **8K**.
 
 ---
 
@@ -447,8 +547,8 @@ These do NOT go through `generate_image`, but ALWAYS pass `model` (the top of th
 
 - `quality` is consumed ONLY by the GPT Image 2, 2.5 and 2.6 families (base + edit); every other model ignores it. `xhigh`/`max` exist ONLY on GPT Image 2.5 / 2.6 (GPT Image 2 folds them to `high`).
 - `cameraAngles` is consumed ONLY by Qwen Multiple-Angles.
-- `seed` **IS a parameter of** `generate_image`, honoured by **Krea 2 Turbo and the Nano-Banana 2 / 2.1 / Pro models (base + edit)**; **GPT Image 2 / 2.5 / 2.6, Seedream 5 Lite and the MAI Image 2.5 Pro family** accept and ignore it. `maskImage`**,** `safetyTolerance`**,** `loras` **are NOT parameters** — the agent cannot set them here.
+- `seed` **IS a parameter of** `generate_image`, honoured by **Krea 2 Turbo and the Nano-Banana 2 / 2.1 / 3 / Pro models (base + edit)**; **GPT Image 2 / 2.5 / 2.6, Seedream 5 Lite and the MAI Image 2.5 Pro family** accept and ignore it. `maskImage`**,** `safetyTolerance`**,** `loras` **are NOT parameters** — the agent cannot set them here.
 - `width` + `height` (an exact px canvas, both together) are consumed ONLY by the **Seedream family** and **Qwen-Image-Edit**; every other model ignores them and uses `aspectRatio`/`resolution`. Always stay under the model's area cap (Seedream edit = 2048² ≈ 4.2 MP).
-- **Resolution matters**: Nano-Banana caps low unless you send `high`/`ultra`.
+- **Resolution matters**: Nano-Banana caps low unless you send `high`/`ultra`. Only the Nano Banana 3 family reaches `8k`.
 - **Respect each model's HARD limits** (in its card, from the fal schema): the `prompt` char cap (GPT Image 32000, Nano-Banana 50000, Krea/MAI 5000, …), max `referenceImages`, and `n`. Exceeding a limit — most often a prompt over the model's max — **fails the call**; compress the prompt, don't truncate blindly.
 
