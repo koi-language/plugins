@@ -28,7 +28,7 @@ via `scene.locationId` on the storyboard.
 | `tags` | string[] | free tags. |
 | `photos` | string[] | ABSOLUTE paths to reference photos. `photos[0]` is the hero. POINTERS only. |
 | `model` | string \| null | The place's 3D SET (a `build_model3d` id, kind "set"). Attached by `build_model3d` with `locationId`: every 3D previz scene in this place uses it and follows its rebuilds. The card shows it, with a Generate / Regenerate 3D button. |
-| `views` | `[{ id, label, path }]` | the establishing views: a free list. `label` is free text owned by the user (no fixed front/rear/left/right); `path` is null on an empty slot waiting to be filled. Set by `generate_location_plate`. **As many as it takes to cover every part of the place the story shoots, and no more** (see "Coverage"). |
+| `views` | `[{ id, label, path, photo? }]` | the establishing views: a free list. `label` is free text owned by the user (no fixed front/rear/left/right); `path` is null on an empty slot waiting to be filled. `photo`: the entry of `photos` this view recreates with the SAME framing (a colour remake of an old photo, a cleaned-up version of it); the card's 3D then looks from that photo's camera when the user clicks the view. Set by `generate_location_plate`. **As many as it takes to cover every part of the place the story shoots, and no more** (see "Coverage"). |
 | `plate` | string | READ-ONLY: derived from the first view with an image, the location's anchor. Change `views`, never this. |
 | `details` | string[] | OPTIONAL ABSOLUTE paths to close-up / DETAIL shots of the place (a sign, a scale, a corner). Uploaded or assigned by the user, POINTERS only. Distinct from `photos` (the input references that DEFINE the place). |
 
@@ -167,3 +167,6 @@ reference anchors when a shot features that detail.
   reference is what keeps it the SAME room instead of a plausible but different one.
 - Reference `photos` are the raw inputs the location was built FROM; `views` are
   the generated establishing views the video pipeline attaches.
+- A view that recreates one of the `photos` with the same framing MUST name it in
+  its `photo` (save_location after generating it). Without it, clicking the view
+  on the card opens the image instead of turning the 3D to that vantage.
