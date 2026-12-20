@@ -121,7 +121,7 @@ Every model carries one or more Koi categories (in the tool's Catalog table). Pi
 | Extend a clip | `video` `operation:"extend"`, `model` = `google/gemini-omni-flash/v1.2/extend` (default, 3–10 s); `blackforestlabs/flux-3/extend-video` for 10–20 s; `alibaba/happy-wan/prime/extend-video` for 20–45 s | `sourceVideo` + `prompt` (+`duration` = the NEW part) |
 | Upscale a clip | `video` `operation:"upscale"`, `model` = `google/gemini-omni-flash/v1.2/upscale` | `sourceVideo` + `resolution` (target) |
 | Talking-head avatar (face photo speaks) | `video` `"new"`, `model` from `video_avatar` | `startFrame` (face photo) + `audioFile` (**the ATTACHED audio if given — never re-synthesise it**; +`prompt` hint, optional) |
-| Lip-sync / dub an existing clip | `lipsync_video` + `model` (default `fal-ai/sync-lipsync/v3`) | `video` + `audioFile` |
+| Lip-sync / dub an existing clip | `lipsync_video` + `model` (default `fal-ai/sync-lipsync/v3`); read "How lip-sync works" in `references/models.md` first | `video` + `audioFile` |
 
 ⚠ **Motion transfer (Kling Motion-Control)** needs a reference motion video + `characterOrientation`, which the `video` tool doesn't expose — it isn't usable through the standard tool right now.
 

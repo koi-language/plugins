@@ -810,6 +810,17 @@ Raise the resolution of an EXISTING video (same content, more pixels). **`operat
 
 Re-voicing / dubbing an EXISTING video goes through its own tool, **`lipsync_video`** (not the avatar tool, and not `video`):
 
+### How lip-sync works (read before any lip-sync)
+
+1. **One tool, two families of models.** `lipsync_video` always takes the same two things: the existing video and the voice. The `model` decides HOW it is done:
+   - **Dedicated lip-sync** (Sync lipsync-3, the default): only the mouth is redrawn; the rest of the take stays pixel for pixel. Any length. This is the right choice to re-voice a take that is already approved.
+   - **Lip-sync by regeneration** (Seedance 2.5/2.6 Reference, MiniMax H3 / H3 Max Reference, HappyWan Edit Video): the model redoes the WHOLE take with the video and the voice as references. Motion, light and details can drift. Use one only when the user picks it or wants the take redone. Each has a maximum take length (table below).
+2. **The take keeps its length and resolution.** The tool measures the source video and sends its duration and resolution with the request; the backend asks the model for exactly that (Seedance in `task: editing`, H3 with the take's duration, HappyWan follows the source length). Never pass a resolution or a duration yourself for lip-sync.
+3. **The voice covers the whole video.** Give the voice as one file (`audioFile`), or as pieces laid on the video (`audioParts` [{ path, srcMs, lenMs, atMs }] + `audioLenMs` = the video's length): the tool mixes them into one track with silence where nobody speaks, so it lines up with the video end to end.
+4. **Never cut the video for lip-sync.** Send the whole take; a timeline clip keeps its trim on the new file. (`videoInMs` / `videoOutMs` exist only for an explicit request to sync a part.)
+5. **Sound of the result.** On a timeline the voice already plays from its own audio track, so the synced picture comes back muted (`muteResult: true`); outside a timeline keep the result's sound.
+6. **Cost.** Every model bills by the length of the video it receives (HappyWan also bills the source length on top of the output). Say so when the take is much longer than the part that speaks.
+
 - **`lipsync_video({ video, audioFile, model })`**: ALWAYS pass `model` (below) so the chat banner shows it. `video` = the source clip whose on-screen mouth is re-articulated; `audioFile` = the new audio track to sync to. Everything else in the source (framing, motion, background, dimensions, length) is preserved; only the lips change. Produces a NEW video.
 
 | `lipsync_video` param | Req? | Notes |
