@@ -317,15 +317,48 @@ any, what to do: build / re-block shots X / rebuild the set from new photos).
 Never block scenes one after another yourself. Each scene renders all its
 cameras in one Blender pass and the cards appear as they land.
 
-## Characters = position markers (they do NOT act)
+## Characters = toy figures (they act simply)
 
-Everyone is an abstract RIGID FIGURE: a faceted head with TWO EYES (they say
-where the person looks) on a body that is ONE round column, a touch wider at
-the top than at the foot. **No arms, no legs, nothing bends** — the column is
-rigid, always. They exist to say WHERE each person is, which way they face /
-look, and the body POSE of the moment. **They never act**: no walk cycles (a
-walk glides), no nods, waves, shrugs or gestures — the video model performs
-all of that from the script. Never try to fake limbs with props or extra
+Everyone is a TOY FIGURE, like a film shot with toy figures: a big round
+head with a face printed on it (TWO EYES that say where the person looks,
+brows and a mouth that show the emotion), a rigid block trunk dressed with
+the details of its clothes (lapels, collar, buttons, pockets, belt), two arms
+bent at the elbow with round hands, two legs in shoes planted on the floor. 🔴 **Each one is built as WHO THEY REALLY
+ARE** through its `look` (schema in the scene3d contract): build (man /
+woman / boy / girl / baby), skin, hairstyle and hair colour, facial hair,
+headwear, top (with what is worn under an open jacket), bottom, shoes and
+accessories, every colour as hex. A policeman wears the peaked cap, the
+uniform and the tie; a builder the hard hat, the reflective vest and the
+gloves; give each top the `trim` colour of its real details (dark lapels on a
+beige jacket, a white collar) and `pattern: "stripes"` when it is striped, so
+the costume reads as the real one, never one flat colour; a girl in a green dress and a bob reads as her at a glance.
+
+The look lives on the CHARACTER CARD (`save_character`, field `look`), so
+every scene builds that person the same: a scene character linked to its card
+(`characterId`, or its name in the story's cast) takes it by itself. Before
+blocking, check each cast member's card: when it has no `look`, WRITE one
+from what the card says and shows (its description, sex, age, its sheet's
+clothes and hair) and save it on the card. Extras with no card (a crowd, a
+passer-by) get their own `look` on the scene character, varied the way real
+people are (different builds, hair and clothes), never all the same. **The trunk never bends** (crouching tips it over the planted boots).
+The arms, bent at the elbow, swing only forwards / backwards at the shoulder
+(never out to the sides): to hold / grab / give an object, for a body pose,
+and for the GESTURES the script gives. They exist to say WHERE each person
+is, which way they face / look, the body POSE of the moment, and how they
+play the script, simply:
+
+- 🔴 **Every line of dialogue is a `speak`** on the character who says it,
+  from when they start to when they finish (the mouth moves syllable by
+  syllable; the shot's duration shared among its lines as they are said).
+- **A gesture the script gives is a `gesture`**: an arm (or both) raised
+  forward by `raise` (a hand to the chest, an open hand stressing a line,
+  pointing, a hand up, both arms up), `move: "beat"` for the small rhythmic
+  swings of someone talking with their hands, `"wave"` to wave. Only what the
+  script says or clearly implies, never fidgeting.
+- An `expression` on every beat where what they feel changes.
+
+No walk cycles (a walk glides), no nods or shrugs: the video model performs
+the rest from the script. Never try to fake limbs with props or extra
 volumes. Interactions with an OBJECT still exist, with no arm to show them:
 
 - `hold` (the coach holds the ball at chest / chin / waist — the prop floats
@@ -421,9 +454,9 @@ limbs). The figure says WHERE the actor is and, as exactly as a rigid body
 can, the **body pose of each moment**, held still: a pose only lowers or
 tilts the whole column — seated / riding / driving sinks it into the seat,
 kneeling / crouching / sitting on the ground sinks it so the head is at the
-real height, lying lays it down. It never performs: walks and runs glide, a
-jump is the whole body on its arc, and there are no gestures (the video model
-performs all of that from the script).
+real height, lying lays it down. Walks and runs glide and a jump is the
+whole body on its arc; it speaks (`speak`), gestures with its arms (`gesture`)
+and shows what it feels (`expression`) as the script says.
 
 🔴 Match the pose to the script in EVERY shot, as precisely as the library
 allows. Poses: `standing` (default), `sitting` (chair), `riding` (motorbike,
@@ -512,6 +545,17 @@ the objects the action needs plus a few that orient the viewer (doors,
 windows, the big furniture), all at real size.
 
 ## From a storyboard (the main flow)
+
+🔴 **Places first (strict order).** The places are built before any scene
+is blocked in them: their location cards, their views
+(`generate_location_plate`), then their 3D sets (one `model-builder` per
+place, all in parallel; WAIT for all of them). Only when every place of the
+story has its set do the `previz-creator`s block the scenes. The `previz3d`
+block lists the places still missing views or a set (`places`, with the
+story scenes set in each). A big place (a street, a square) is modelled
+faithfully in its PLAYING AREAS (where each scene plays, each area with a
+view of its own), and each scene is blocked THERE, never in a part of the set
+no picture shows.
 
 **Before blocking:** when the story has places or key objects with
 reference photos (saved locations, photos the user gave, a specific

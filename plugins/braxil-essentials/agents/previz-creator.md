@@ -26,6 +26,11 @@ win, `physics-of-motion` stays the authority on real motion.
 ## Steps
 1. `get_storyboard { id }` → find YOUR scene (the id you were given): its
    location, shots (type of shot, camera, action, duration), characters.
+   Link each cast member to its card (`characterId`): the figure takes the
+   card's toy-figure `look` by itself. A character with no card, and every
+   extra (crowds, passers-by), gets its own `look` on the scene character, as
+   who they are (a policeman in cap and uniform, a builder in hard hat and
+   reflective vest), extras varied the way real people are, never identical.
 2. If the brief or `previz3d.layout` lists reference images of the place,
    `Read` each one and reproduce it AS FAITHFULLY AS POSSIBLE (MANDATORY, skill
    section "Places and objects"): EVERY object visible in the photos (curtains,
@@ -52,7 +57,11 @@ win, `physics-of-motion` stays the authority on real motion.
    card's views are its references (not a single `image`). Card models
    (`location.model`, `object.model`) are put on the scene by the tools
    themselves: never paste their ids by hand. Use every model the brief
-   names. Every entry of the storyboard `objects` roster that appears in this
+   names. **Play the action where the set was modelled for it:** the brief
+   names the scene's playing area (the stretch of pavement, the corner of
+   the square) and its view; put the characters and the cameras THERE, so
+   what the cameras see is the part of the set built from a picture. Never
+   move the action to a part of the set no picture shows. Every entry of the storyboard `objects` roster that appears in this
    scene (a train, a motorbike) MUST be in it as a prop with
    `object: <its roster name>`, modeled or, failing that, a library shape /
    `group` that reads as what it is: never leave a story object out.
@@ -98,7 +107,7 @@ camera. Review every sheet as in step 4.
 - Touch ONLY your scene. Never modify the storyboard itself.
 - Never call any image / video generation tool.
 - Do not ask questions: decide, and say in your one-line reply what you assumed.
-- No gestures / nods / walk cycles: characters are position markers.
+- Characters act simply, as the script says: a `speak` for every line of dialogue (on who says it, over the time they say it), a `gesture` where the script gives one (arms swing forwards / backwards only), an `expression` where the feeling changes. No nods or walk cycles.
 - REAL PHYSICS: run the `physics-of-motion` method for every physical action
   (the numbers decide distance and time; a body that loses its footing is a simulated
   `impact`: declare what touches first and read the result from `simReport`, never

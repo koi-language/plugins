@@ -34,6 +34,7 @@ turnaround with `generate_character_sheet`, and a voice with `list_voices` +
 | `sheetCells` | array | detected crop geometry of `sheet` (set by `generate_character_sheet`). Don't author by hand. |
 | `voiceId` | string | the voice this character speaks with: a preset voice name (e.g. `"Rachel"`) or a cloned-voice id/name. |
 | `ttsModel` | string | the TTS model slug that speaks the voice (provider-scoped). |
+| `look` | object | how the character is built as a TOY FIGURE in the 3D previz (every scene takes it from the card): `build` (`man` \| `woman` \| `boy` \| `girl` \| `baby`), `skin` (hex), `hair` `{ style, color }`, `facialHair`, `headwear` `{ kind, color }`, `top` `{ kind, color, inner?, open?, sleeves? }`, `bottom` `{ kind, color }`, `shoes` `{ kind, color }`, `accessories` `[{ kind, color }]`. Every kind list is in the `scene-3d` skill / scene3d contract. A save without `look` keeps the current one. |
 
 `createdAt` / `updatedAt` are managed by the tool — but on an UPDATE, read the
 existing doc and pass its fields back (including `id`) so you update in place.
@@ -55,6 +56,15 @@ existing doc and pass its fields back (including `id`) so you update in place.
    and auto-attaches `sheet` + `sheetCells` to the character (pass `characterId`).
 3. **Voice**: assign one (see below) and `save_character` with `voiceId` + `ttsModel`.
    A character with no voice cannot speak in a video.
+4. **Look**: write the character's toy-figure `look` from what it really looks
+   like (its description, sex, age and the clothes and hair on its sheet) and
+   save it on the card. Every 3D previz scene builds the character from it, so
+   it must read as THAT person at a glance (the policeman's cap and uniform,
+   the builder's hard hat and vest, her hair and her dress). Its clothes are
+   never one flat colour: give the top its `trim` (the colour of its lapels,
+   collar or neckband on the sheet), `inner` (the shirt under a jacket),
+   `pattern: "stripes"` when striped. When the description or the sheet
+   changes, update the look in the same save.
 
 ## Turnaround sheet — GPT Image 2.6 Sunburst
 

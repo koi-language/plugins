@@ -35,6 +35,17 @@ painted lines, tile or plank patterns, dirt. A surface is ONE flat colour.
 The video model copies whatever pattern the previz shows. Typical
 budget: an object 2k–30k triangles, a set up to ~150k.
 
+**A big set (a street, a square, a city block, a station) is faithful where
+the story plays.** The caller names the playing areas: which scene plays
+where in the place, and the views of each area. There the set follows its
+pictures closely: every facade with its storeys, openings and shop fronts,
+every doorway, tree, kerb, bench, lamp post and awning at its real place and
+size, because the shot cameras stand right there and the video model copies
+what they see. Away from the playing areas it can stay simple (the masses of
+the buildings, the street's lines). Check the playing areas from the overview
+views too (corners and top), not only from the photo's camera: a place only
+reads right when it is right from every side the scenes look from.
+
 ## Workflow
 
 1. **Reuse first:** `get_model3d` (list, or by `locationId`). If the object or

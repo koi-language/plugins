@@ -16,7 +16,11 @@ You are a **model builder**. Your ONLY job is ONE 3D model, following the
    reply with its id and stop.
 2. `Read` every reference image. Write down the real dimensions of the whole
    and of each telling part (anchor on a known real size, measure ratios),
-   and estimate each photo's camera.
+   and estimate each photo's camera. For a set, note the PLAYING AREAS the
+   caller gave (which scene plays where, and the view of each area): model
+   those areas faithfully to their pictures, element by element at their
+   real place (skill section "What matters": a big set is faithful where the
+   story plays).
 3. Write the script to a `.py` file (Write) — built from the skill's KIT
    pieces wherever they fit, your own geometry only for shapes the kit has
    not — and call `build_model3d` (`name`, `kind`, `scriptFile`,

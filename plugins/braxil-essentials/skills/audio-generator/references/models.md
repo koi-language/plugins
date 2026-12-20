@@ -110,6 +110,22 @@ Clone a voice, then use its name as `voice` in later `mode: 'speech'` calls.
 
 ---
 
+## Voice change — pick `model` with `mode: 'voice-change'`
+
+### ElevenLabs Voice Changer — `fal-ai/elevenlabs/voice-changer`
+- recording → the same performance (timing, intonation, emotion) re-spoken by another voice. Rank: the only voice-change model.
+
+| `generate_audio` param | Req? | Accepted values (this model) | Notes |
+|---|---|---|---|
+| audioFile | required | path to the source recording | uploaded to fal storage automatically. |
+| voice | required | ElevenLabs preset NAME (`Aria`, `Roger`, `Sarah`, `Laura`, `Charlie`, `George`, `Callum`, `River`, `Liam`, `Charlotte`, `Alice`, `Matilda`, `Will`, `Jessica`, `Eric`, `Chris`, `Brian`, `Daniel`, `Lily`, `Rachel`, `Bill`, `Adam`) or an ElevenLabs cloned voice | other names are rejected. |
+| seed | optional | integer | reproducibility. |
+
+- **Ignored here**: `text`, `prompt`, `speed`, `emotion`, `pitch`, `volume`, `language`, `durationSeconds`, `loop`, `promptInfluence`.
+- **Extra params** (via `extra_params`, EXACT fal field names): `model_id` (`eleven_multilingual_sts_v2` default, 29 languages · `eleven_english_sts_v2` English only · `eleven_voice_changer_v2` speech and singing), `voice_changer_mode` (`speech`·`singing`, only with `eleven_voice_changer_v2`; singing keeps the original key), `stability` (0–1, lower = more emotional range), `similarity_boost` (0–1, how close to the target voice), `style` (0–1, exaggeration, adds latency), `use_speaker_boost` (bool), `remove_background_noise` (bool, default false), `output_format` (default `mp3_44100_128`). Omitted voice settings use the voice's stored ones.
+
+---
+
 ## Notes
 - **Speech `text` stays in the user's language**; **SFX/music `prompt` must be English**.
 - **Format support is per-model**: MiniMax speech = `mp3/pcm/flac`; ElevenLabs = the codec_samplerate_bitrate combos. Unsupported values clamp/drop to the default.

@@ -1,7 +1,7 @@
 # Seedance — reference guide
 
-> Per-model reference guide for the **Seedance family** — always **2.5**
-> (`bytedance/seedance-2.5/*`; 2.0 is never used). Parameter tables live in
+> Per-model reference guide for the **Seedance family** — always the newest,
+> **2.6** (`bytedance/seedance-2.6/*`; 2.5 only for drafts, 2.0 never). Parameter tables live in
 > `references/models.md`; prompt WORDING is authored by
 > `cinematic-video-prompt-engineer` — this file is ONLY about the references.
 

@@ -17,14 +17,22 @@ App-owned JSON the GUI visor watches. Its views: **Guión** (the script), **Pers
   - **`edit_file` / `write_file`** — legitimate, and the BEST tool when the change is textual and spread out: renaming a character across every shot, a find-and-replace of a recurring phrase, or any surgical change easier to express as text than as a field patch. A post-write guard re-parses and re-validates the document and RESTORES the previous bytes if the edit broke it, so a bad edit can never leave the visor with an unrenderable file. Read the file first, as with any edit.
   - **`save_storyboard`** — creating a storyboard, and scene-level restructuring (adding/removing/reordering whole scenes) (derives `version`/`createdAt`/`updatedAt`/path, validates, escapes JSON).
 
-## Project → Sequences → this storyboard
+## Sequences → scenes
 
-One storyboard `.json` is ONE **sequence**: a run of scenes with a single purpose (a "mini-movie" in screenwriting terms). A whole story can be several sequences, and the ordered set of sequences is a **PROJECT** — a separate lightweight file the GUI manages (`<project>/projects/<id>.json`) that just points at the storyboards in order. The user reorders/renames/switches sequences from the "Sequences" dropdown at the top-left of the storyboard visor.
+A story is divided into **sequences**, and each sequence into **scenes**. Nothing deeper is shown to the user. A sequence is a run of consecutive scenes with one common purpose (a "mini-movie" in screenwriting terms: the setup, the chase, the aftermath). A scene is one place and one continuous stretch of time, with its shots.
+
+The whole story lives in ONE storyboard file:
+- `scenes[]` holds every scene of the story, in story order.
+- `sequences[]` groups them: `[{ "id": "seq1", "title": "El billete", "sceneIds": ["sc1", "sc2"] }, ...]`. Each sequence lists its scenes in order. Every scene belongs to exactly one sequence, and the order of `scenes[]` follows the order of the sequences.
+
+The app's Explorer shows this tree. There the user adds, renames, removes and reorders sequences and scenes, and can move a scene to another sequence.
 
 What this means for you:
-- Keep authoring ONE storyboard per sequence. A storyboard's `scenes[]` are the scenes of THAT sequence, NOT the whole feature. Do NOT dump unrelated sequences into one storyboard file just to keep it in one place.
-- You do NOT create or edit project files — the GUI auto-creates the project and the user groups/orders sequences. Your job stays: author each storyboard well and `show_result` it.
-- When a story clearly spans several distinct sequences and the user asks for the next one, create it as its own storyboard (a new sequence); the user adds it to the project from the dropdown.
+- When you author a story, always write `sequences`. The grouping comes from `screenwriting`'s structure.
+  - A short ad usually has 1 to 3 sequences.
+  - Never one sequence per scene, unless each scene really carries its own purpose.
+- When you add, remove or move scenes with `save_storyboard`, send `sequences` updated too. If you leave it out, the sequences on disk are kept, and scenes that no longer exist drop out of them.
+- To rename or regroup sequences without touching the scenes, use `update_storyboard` with `set: { sequences: [...] }`, always sending the full array.
 
 ## Schema (v7) skeleton
 
@@ -56,6 +64,9 @@ Full semantics/examples/gotchas: [references/authoring-guide.md](references/auth
   "synopsis": "Premise + physical logic the renders must respect.",
   "continuity": [ "The button stays high, out of reach until he climbs." ], // LOCK: story-wide invariants+negatives, injected verbatim into every shot prompt
   "references": ["@hero", "/abs/path/img.png"],   // IMAGES/@handles only, never video
+  "sequences": [                    // the story's sequences, in order: groups of consecutive scenes with one common purpose
+    { "id": "seq1", "title": "…", "sceneIds": ["sc1", "sc2"] }   // every scene in exactly one sequence; scenes[] follows this order
+  ],
   "scenes": [{
     "id": "sc1", "title": "…", "location": "", "locationIds": ["comedor-nochevieja"],  // location = free-text place; locationIds = ARRAY of location-card ids (a scene can span SEVERAL sets)
     "notes": "",
@@ -146,6 +157,18 @@ This skill's guides:
 | `.../tv-and-series-structure.md` | Episodic (series of spots, webserie, chaptered): story engines, serial midpoints, cliffhanger placement across episodes. |
 
 (paths above = `../screenwriting/references/`)
+
+## Build order: places first, then scenes (STRICT)
+
+When a story's 3D is built (a new story, or new places), the steps run in this order, each one finished before the next starts:
+
+1. **The places' cards**: `save_location` for every place the scenes use (rule 13).
+2. **Their images**: `generate_location_plate` for each one (the master view, then the coverage views). **Playing areas:** read the scenes set in each place and decide WHERE in the place each one plays. A big place (a street, a square, a city block, a station) gets one more view of each playing area the master does not show up close (the plate as reference, a label naming the area), so every area the cameras will see has a real picture.
+3. **Their 3D sets**: one `model-builder` per place, all in parallel, with ALL the place's views / photos as references, its `locationId` and its playing areas (which scene plays where, and the view of each): the set is faithful to the pictures above all there. WAIT for every one of them to finish.
+4. **The cast's looks**: every character card has its toy-figure `look` (how it is built in 3D: build, hair, clothes, headwear, accessories, from its description and sheet; `characters` skill). Write the missing ones with `save_character` before any scene is blocked.
+5. **Only then the scenes**: the `previz-creator`s block each scene inside its finished set, each one told its playing area: the action plays there, in the part of the set modelled from a picture.
+
+Never block a scene in a place that has no 3D set yet (it gets a generic room, and the user sees a broken partial result). The `previz3d` block lists the places that still need views or a set: do those first. The app shows the whole story as "building" until all of this is done, so do not stop halfway: finish the whole chain in one go.
 
 ## Create vs MODIFY: decide FIRST, every time
 

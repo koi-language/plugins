@@ -70,8 +70,57 @@ Every card lists that model's **hard limits (from the fal schema)** — prompt c
 - **🔗 CHAINING clip K ≥ 2:** selective continuity frames of clip K-1 (see `previz-to-video`'s "Continuity from the previous take"), attached AS-IS like on every model. Prefer them over the previous clip as a video reference: they carry each character's exact screen position.
 -
 
-### Seedance 2.5 — Text-to-Video — `bytedance/seedance-2.5/us/text-to-video`
-- **Use the US endpoint slug above** (user decision; the global `bytedance/seedance-2.5/text-to-video` is deactivated and the engine rewrites it to US). Same schema.
+### Seedance 2.6 — Text-to-Video — `bytedance/seedance-2.6/text-to-video`
+- **The newest Seedance (rank 1 for text-only clips).** text-only (no frames). Up to **30 s** and up to **4k**. No US endpoint and no draft mode exist for 2.6 (drafts: the 2.5 US slugs below).
+
+| `video` param | Req? | Accepted values (this model) | Notes |
+|---|---|---|---|
+| prompt | required | string | English. |
+| aspectRatio | optional | `auto·21:9·16:9·4:3·1:1·3:4·9:16` | clamped to nearest. |
+| resolution | optional | `720p·1080p·4k` | omit → 720p. **No 480p** (it rises to 720p). |
+| duration | optional | 4–30 s | omit → auto. |
+| withAudio | optional | true/false | default true (FX, ambience, lip-synced speech). |
+
+- **Extra params** (`extra_params`, EXACT fal names): `bitrate_mode` (`standard`·`high`), `output_format` (`mp4`·`mov`), `codec` (`auto`·`H264`·`H265`), `return_last_frame` (bool).
+- **Limits (fal schema):** no prompt cap. **Multi-shot: YES** (native hard cuts). **No `seed`.**
+- **Rejects**: startFrame, endFrame, referenceImages.
+
+### Seedance 2.6 — Image-to-Video — `bytedance/seedance-2.6/image-to-video`
+- **The newest Seedance (rank 1 when the clip must START on a given still).** needs `startFrame` (optional `endFrame`). **`prompt` is REQUIRED** (always describe the motion). The aspect ratio follows the image (no `aspectRatio`).
+
+| `video` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| startFrame | required | image (≤30 MB) | literal first frame. |
+| prompt | required | string | motion description. |
+| endFrame | optional | image | first+last interpolation. |
+| resolution | optional | `720p·1080p·4k` | omit → 720p. **No 480p.** |
+| duration | optional | 4–30 s | omit → auto. |
+| withAudio | optional | true/false | default true. |
+
+- **Extra params:** `bitrate_mode`, `output_format`, `codec`, `return_last_frame` (as text-to-video).
+- **Limits:** **Multi-shot: YES.** **No `seed`.** **Ignored:** `aspectRatio` (always the image's).
+- **Rejects**: referenceImages, referenceVideos.
+
+### Seedance 2.6 — Reference-to-Video — `bytedance/seedance-2.6/reference-to-video`
+- **🔴 THE DEFAULT video model (rank 1, newest Seedance)**: takes a bare prompt, reference images, videos and audio; what the app preselects and what 3D previz takes are generated with. Up to **30 s** and **4k**.
+- **📦 Payload / 🛡️ face PREP:** same as 2.5 below (heavy references are offloaded to fal storage automatically; photoreal faces need the PREP in `references/usage/seedance.md`).
+
+| `video` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| prompt | required | string; `@refN` binds to the references by position | |
+| referenceImages | optional | up to 30 images | plus `referenceVideos` (≤10) and `referenceAudio`. |
+| aspectRatio | optional | `auto·21:9·16:9·4:3·1:1·3:4·9:16` | |
+| resolution | optional | `720p·1080p·4k` | omit → 720p. **No 480p.** |
+| duration | optional | `auto·4–30` s | omit → auto. |
+| withAudio | optional | true/false | default true (the OUTPUT track; reference audio is a guide). |
+| seed | optional | integer | results may still vary slightly. |
+
+- **Extra params:** `task` (`reference` default · `auto` · `editing` · `extension`: edit or extend the reference video), `bitrate_mode`, `output_format`, `codec`, `return_last_frame`.
+- **Limits (fal schema):** `referenceImages` ≤30, `referenceVideos` ≤10 (MP4/MOV), reference audio ≤10 (MP3/WAV, needs an image or a video too), **≤50 files in all**. **Multi-shot: YES** (THE storyboard→video model).
+- **Rejects**: startFrame, endFrame.
+
+### ~~Seedance 2.5~~ — Text-to-Video — `bytedance/seedance-2.5/us/text-to-video`
+- **Older version: use Seedance 2.6 above.** Pick it ONLY for a **draft** (`draft: true`, 2.6 has no draft mode) or when the user names 2.5. The base `bytedance/seedance-2.5/text-to-video` slug is rewritten to 2.6 by the engine.
 - text-only (no frames). Newer Seedance generation: **longer clips (up to 30 s) and now up to 1080p** (fal added 1080p to the 2.5 family; 4k remains 2.0-only).
 
 | `video` param | Req? | Accepted values (this model) | Notes |
@@ -85,8 +134,8 @@ Every card lists that model's **hard limits (from the fal schema)** — prompt c
 - **Limits (fal schema):** `prompt` no char cap. **Multi-shot: YES** — native (several hard-cut shots in one clip). **No `seed`** (not in the 2.5 schema).
 - **Rejects**: startFrame, endFrame, referenceImages.
 
-### Seedance 2.5 — Image-to-Video — `bytedance/seedance-2.5/us/image-to-video`
-- **Use the US endpoint slug above** (user decision; the global `bytedance/seedance-2.5/image-to-video` is deactivated and the engine rewrites it to US). Same schema.
+### ~~Seedance 2.5~~ — Image-to-Video — `bytedance/seedance-2.5/us/image-to-video`
+- **Older version: use Seedance 2.6 above.** Only for a **draft** or when the user names 2.5 (the base 2.5 slug is rewritten to 2.6).
 - needs `startFrame` (optional `endFrame`). **`prompt` is REQUIRED** (the tool refuses an empty one — always describe the motion).
 
 | `video` param | Req? | Accepted values | Notes |
@@ -102,10 +151,10 @@ Every card lists that model's **hard limits (from the fal schema)** — prompt c
 - **Limits (fal schema):** `prompt` no char cap. **Multi-shot: YES** (native, hard-cut shots). **No `seed`** (not in the 2.5 schema).
 - **Rejects**: referenceImages.
 
-### Seedance 2.5 — Reference-to-Video — `bytedance/seedance-2.5/us/reference-to-video`
-- **Use the US endpoint slug above** (user decision; the global `bytedance/seedance-2.5/reference-to-video` is deactivated and the engine rewrites it to US). Same schema.
+### ~~Seedance 2.5~~ — Reference-to-Video — `bytedance/seedance-2.5/us/reference-to-video`
+- **Older version: use Seedance 2.6 above.** Only for a **draft** or when the user names 2.5 (the base 2.5 slug is rewritten to 2.6). (Formerly: the global `bytedance/seedance-2.5/reference-to-video` was rewritten to US). Same schema.
 - composes from `referenceImages`. **Much larger reference caps than 2.0.**
-- **⚠️ COLOR SCIENCE: noticeably cleaner and more NEUTRAL than 2.0** — the same warm-35mm / earthy-palette cinematic prompt renders visibly FLATTER here (field-observed on identical prompts + refs). This is the model's aesthetic prior, not a prompt bug: heavier grade wording recovers only part of it. Push the grade in the prompt (palette, contrast, film stock) — 2.5 is still the model to use (user decision: always 2.5, never 2.0).
+- **⚠️ COLOR SCIENCE: noticeably cleaner and more NEUTRAL than 2.0** — the same warm-35mm / earthy-palette cinematic prompt renders visibly FLATTER here (field-observed on identical prompts + refs). This is the model's aesthetic prior, not a prompt bug: heavier grade wording recovers only part of it. Push the grade in the prompt (palette, contrast, film stock) — field note kept for 2.5 drafts.
 - **📦 Payload note ("payload too large" / HTTP 413):** NOT a fal schema limit — reference images travel inline (base64) in the gateway body, and this model's big caps invite stacking many multi-MB PNG references past the body limit. The runtime now auto-offloads any reference over ~600 KB to fal storage (travels as a URL — look for "heavy reference offloaded" in the log), so this should no longer occur. If it DOES occur (older engine build), the recovery is to shrink the reference files (`optimize_image`, lossless) — NEVER to drop references.
 
 | `video` param | Req? | Accepted values | Notes |
@@ -121,6 +170,18 @@ Every card lists that model's **hard limits (from the fal schema)** — prompt c
 - **Limits (fal schema):** `prompt` no char cap; `referenceImages` **≤30**, `referenceVideos` **≤10** (each 1.8–30.2 s, combined ≤30.2 s), reference audio **≤10** — **combined ≤50 files total** (hard cap). **Multi-shot: YES** — native (hard-cut shots → panels; THE storyboard→video model). `seed` honoured.
 - **Rejects**: startFrame, endFrame. **Reference AUDIO: settable via `referenceAudio`** (one mp3/wav — the previous clip's extracted audio as the sound-continuity anchor for clip chaining; trim to the tail that matters, ~last 15 s; name its role in the prompt). `referenceVideos` IS available on `operation:"new"`.
 - **🛡️ Reference PREP — MANDATORY for photoreal human faces** — same likeness filter as 2.0. 📖 Full guide → `references/usage/seedance.md`.
+
+### Seedance 2.5 — Finish a draft — `bytedance/seedance-2.5/us/draft/complete`
+- **Draft mode** (the three Seedance 2.5 US slugs above, whose catalog entry carries `draftCompletedBy`): pass `draft: true` on a normal generation to get a cheap **480p preview** of the take (it overrides `resolution`). The result returns `draftId` (also saved in the video's metadata, with `draftExpiresAt`).
+- **When the take convinces**, call `generate_video` with `model: "bytedance/seedance-2.5/us/draft/complete"`, `draftId`, and `resolution`. It renders **THAT SAME take** (same motion, framing and timing, no new roll) at full resolution. No prompt or references are needed. The draft can be finished **within 14 days**, only from the same account.
+- Use drafts when the user wants to try a shot cheaply before paying for full quality, or asks for "borrador" / "baja resolución para probar". Never finish a draft the user did not approve.
+
+| `video` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| draftId | required | the `draftId` of a draft take | from the draft result or its metadata. |
+| resolution | optional | `1080p·4k` | omit → 1080p. |
+
+- **Rejects**: prompt, references, frames (it only finishes an existing take). `codec` / `output_format` through `extraParams` if ever needed.
 
 ### MiniMax H3 — Text-to-Video — `minimax/h3/text-to-video`
 - text-only (no frames). MiniMax Hailuo-03; fixed 2K output.
@@ -786,6 +847,6 @@ Strip the backdrop from an EXISTING video → a transparent-background clip. Rid
 
 ## Notes
 - **startFrame ≠ referenceImages**: startFrame = literal frame 0; storyboards/style refs are `referenceImages` (only reference-to-video accepts them).
-- **Duration & resolution are per-model** — Veo `4s/6s/8s`, extend fixed 7s, Kling up to 15s, Seedance 2.5 up to 30s. **4k is reached by Veo** (Seedance 2.5 tops at 1080p; 2.0 is not used) — check each model's row. Most models emit 1080p when you omit resolution (Seedance t2v/i2v → 1080p, ref-to-video → 720p).
+- **Duration & resolution are per-model** — Veo `4s/6s/8s`, extend fixed 7s, Kling up to 15s, Seedance 2.6 up to 30s. **4k is reached by Veo and Seedance 2.6** (2.5 tops at 1080p; 2.0 is not used) — check each model's row. Seedance 2.6 emits 720p when you omit resolution.
 - **`seed` IS a `video` parameter** (on `operation:"new"`) — honoured by Seedance / Veo / WAN, ignored by Kling. **`referenceVideos` IS a `video` parameter on `operation:"new"`** (continuation / prev-clip carry-over; honoured by reference-to-video models like Seedance). **`characterOrientation`, `keepOriginalSound`, `audioUrl` are NOT `video` parameters** — the agent cannot set them, even where a model supports them.
 - **`extra_params` — the model-specific escape hatch.** For a per-model knob this tool does NOT expose as a first-class field (e.g. Seedance `bitrate_mode`), pass it inside `extra_params` as an object whose KEY is the EXACT provider field name (snake_case, as in the model's API) and value as the API expects — e.g. `extra_params: { "bitrate_mode": "..." }`. Only send params listed in the model's own row above; the keys travel verbatim to the provider (unknown ones are ignored). `extra_params` NEVER overrides a first-class param (duration/resolution/aspectRatio/…) — set those directly. Same mechanism exists on `generate_image` and `generate_audio`.

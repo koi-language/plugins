@@ -149,24 +149,27 @@ event, which the video model renders as an impossible zigzag.
   ONLY: a grey 3D previz to be re-rendered photographically; its camera,
   framing, what is in and out of frame, positions, paths, sides and timing
   override anything in the text;
-- right after, say plainly that the grey figures are crude placeholders: take
+- right after, say plainly that the figures are crude placeholders: take
   only where each one stands, moves to and faces; do NOT copy their poses,
   limb movement or gestures; every person moves and acts naturally, as a real
   actor would, following the text; each figure's two dark eyes, pale chest
   panel, dark back panel and dark toes only mark which way the body faces (front
   or back, face up or face down): obey them for that and do not render them;
-- and that the reference's SURFACES carry no information: its flat grey
-  materials, colours, shapes on the ground or walls and any pattern are NOT
-  to be rendered; the look of every surface (ground, road, walls, vehicles)
-  comes from the attached reference images and the text only. The take's
-  reference is baked with every surface but the figures one matte grey
-  (`flatSurfaces`), so nothing should be there to copy, but say it anyway;
+- and that the reference's colours and shapes are a rough 3D mock-up kept
+  only so the model reads the space (where the ground, walls, objects and
+  depth are) for focus, framing and placement: its colours, textures, sky,
+  backgrounds and the blocky shapes of its models are NOT rendered and are
+  NOT a guide to what anything looks like; the look of every surface (ground,
+  road, walls, vehicles) comes from the attached reference images and the
+  text only. The take keeps the set's own colours (no surface is flattened to
+  grey: a grey reference lost the cues that tell the model where things are),
+  so this line is what stops the model copying them: never leave it out;
 - 🔴 the ONLY 3D a video model ever receives is the take
-  `prepare_scene3d_video` bakes (flat grey, no textures, no photo sky).
-  NEVER attach a textured 3D render to a video generation: not a
-  `render_scene3d` image or video, not the card's 3D preview, not a
-  screenshot of the stage, not a timeline export of a 3D clip. The models'
-  textures exist only so the user can judge the scene in the 3D preview; the
+  `prepare_scene3d_video` bakes. NEVER attach any other 3D render to a video
+  generation: not a `render_scene3d` image or video, not the card's 3D
+  preview, not a screenshot of the stage, not a timeline export of a 3D clip.
+  The models' textures exist so the user can judge the scene in the 3D
+  preview and so the model can read the space; the
   look of the video comes from the reference photos and the text;
 - one block per shot ("Shot 1 (0–3.2 s): …"), the words "HARD CUT" between
   blocks, and once, plainly: "Cut ONLY at HARD CUT; never anywhere else";
@@ -225,7 +228,7 @@ When a take has `previousClip` and its scene continues from it:
 ## Step 4: generate
 
 Per take, `generate_video` with:
-- `model`: the take's `model` (Seedance 2.5 reference-to-video), read its
+- `model`: the take's `model` (Seedance 2.6 reference-to-video), read its
   card first;
 - `referenceVideos: [referenceVideo]`, ALL `referenceImages` (+ continuity
   frames), `referenceAudio` when used;
