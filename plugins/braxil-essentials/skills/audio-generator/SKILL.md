@@ -23,10 +23,11 @@ Every audio model carries a Koi category (in the tool's Catalog table). Pick a s
 | `audio_transcribe` | `transcribe` | audio → text |
 | `audio_voice_clone` | (via `create_voice`) | cloning a voice from a sample |
 | `audio_voice_change` | `voice-change` | an existing recording re-spoken by another voice (same timing and acting) |
+| `audio_isolation` | `isolate` | an existing recording with the voice kept and background noise / music removed |
 
 ## The tool: `generate_audio`
 
-One tool, five **modes**. YOU pick the model each time — pass `model` (required) with a slug from the mode's category.
+One tool, six **modes**. YOU pick the model each time — pass `model` (required) with a slug from the mode's category.
 
 **The exact accepted values for every parameter DEPEND ON THE MODEL you pick** — read your chosen model's table in `references/models.md` (its output formats, duration range, voice ids, and which knobs it honours) and pass ONLY what it lists. The bullets below only say what each param MEANS:
 
@@ -42,12 +43,15 @@ One tool, five **modes**. YOU pick the model each time — pass `model` (require
 **Transcribe mode** (audio → text) — enabled model: `fal-ai/wizper`:
 - `audioFile` (required, path). Optional `language` ISO hint (auto-detects when omitted) and `task` (`transcribe`/`translate`). No model pick needed. Returns `{ success, text }`.
 
-**SFX mode** (prompt → sound effect) — enabled model: `fal-ai/elevenlabs/sound-effects/v2` (text-only):
-- `prompt` (required, **English**) — describe the sound. `durationSeconds` (0.5–22s) · `promptInfluence` (0..1) · `loop` · `outputFormat` — see the table.
+**SFX mode** (prompt → sound effect) — default model: `elevenlabs/sound-effects/v3` (text-only; ~~v2~~ only if the user names it):
+- `prompt` (required, **English**) — describe the sound. `durationSeconds` (0.5–30s on v3, 0.5–22s on v2) · `promptInfluence` (0..1) · `loop` · `outputFormat` — see the table.
 - ⚠ No **video-conditioned** SFX/Foley model is currently enabled, so `videoFile` has no effect.
 
 **Voice-change mode** (recording → same recording, another voice) — enabled model: `fal-ai/elevenlabs/voice-changer`:
 - `audioFile` (required, path) and `voice` (required: an ElevenLabs preset NAME or a cloned voice). Keeps the source's timing, intonation and emotion, so the result fits the same place on a timeline. Its knobs (`model_id`, `stability`, `similarity_boost`, `style`, `use_speaker_boost`, `remove_background_noise`, `voice_changer_mode`) ride `extraParams`: see the table.
+
+**Isolate mode** (recording → same recording, voice only) — enabled model: `fal-ai/elevenlabs/audio-isolation`:
+- `audioFile` (required, path; a video works too). Nothing else. Removes background noise, music and room sound, keeps the voice and its timing, so the result fits the same place on a timeline.
 
 **Music mode** (prompt → music track) — enabled model: `fal-ai/elevenlabs/music`:
 - `prompt` (required, **English** — mood/genre/instrumentation/structure). `durationSeconds` (3–600s) · `outputFormat` · `instrumental` (no vocals). `seed` is ignored. See the table.
@@ -74,6 +78,7 @@ When the user asks to clone a voice and hasn't provided a sample, don't just wai
 | A music track / score | `audio_music` → `music`, `prompt` (+duration/instrumental) |
 | Clone a voice | `audio_voice_clone` → `create_voice`, sample |
 | Re-voice a recording | `audio_voice_change` → `voice-change`, `audioFile` + `voice` |
+| Clean a recording (voice only) | `audio_isolation` → `isolate`, `audioFile` |
 
 ## Choosing within a category
 
@@ -83,7 +88,8 @@ When a mode's category holds more than one model, decide by the QUALITY RANKING 
 
 **QUALITY RANKING (best first):**
 - Speech: **1. ElevenLabs Eleven v4** (`elevenlabs/tts/eleven-v4`) · 2. MiniMax Speech 2.8 HD. (~~Eleven v3~~: older, only if the user names it.)
-- SFX, music, transcription, voice cloning, voice change: one model each, no ranking.
+- SFX: **1. ElevenLabs Sound Effects v3** (`elevenlabs/sound-effects/v3`) · ~~v2~~ (older, only if the user names it).
+- Music, transcription, voice cloning, voice change, audio isolation: one model each, no ranking.
 
 
 - **🔴 NEWEST VERSION WINS (user rule).** When a model family has several versions in the catalog (e.g. ElevenLabs v2 / v3, MiniMax Speech 2.5 / 2.6), ALWAYS use the NEWEST version. An older version is only picked when the user names it explicitly, or when the operation is impossible on the newest one (check its card).

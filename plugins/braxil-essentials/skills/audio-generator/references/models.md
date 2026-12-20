@@ -57,7 +57,21 @@ Only models **enabled in the BRAXIL backend** are listed, and each table uses th
 
 ## Sound effects — pick `model` with `mode: 'sfx'`
 
-### ElevenLabs Sound Effects V2 — `fal-ai/elevenlabs/sound-effects/v2`
+### ElevenLabs Sound Effects V3 — `elevenlabs/sound-effects/v3`
+- **The newest ElevenLabs SFX (rank 1 for sound effects).** prompt → sound effect (text-only). Same fields as V2, longer clips. Note the slug has **no `fal-ai/` prefix**.
+
+| `generate_audio` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| prompt | required | text ≤450 chars | English. |
+| durationSeconds | optional | 0.5 – 30 s | omit → auto. |
+| promptInfluence | optional | 0 – 1 | default 0.3. |
+| loop | optional | true/false | seamless ambient bed. |
+| outputFormat | optional | `mp3_44100_128` (default) or another `codec_samplerate_bitrate` preset; bare `mp3`/`pcm`/`opus` also accepted | anything else → default. |
+
+- **Ignored here**: `seed`, `videoFile`.
+
+### ~~ElevenLabs Sound Effects V2~~ — `fal-ai/elevenlabs/sound-effects/v2`
+- **Older version: use V3 above.** Pick it only when the user names v2.
 - prompt → sound effect (text-only).
 
 | `generate_audio` param | Req? | Accepted values | Notes |
@@ -139,6 +153,15 @@ Clone a voice, then use its name as `voice` in later `mode: 'speech'` calls.
 - **Extra params** (via `extra_params`, EXACT fal field names): `model_id` (`eleven_multilingual_sts_v2` default, 29 languages · `eleven_english_sts_v2` English only · `eleven_voice_changer_v2` speech and singing), `voice_changer_mode` (`speech`·`singing`, only with `eleven_voice_changer_v2`; singing keeps the original key), `stability` (0–1, lower = more emotional range), `similarity_boost` (0–1, how close to the target voice), `style` (0–1, exaggeration, adds latency), `use_speaker_boost` (bool), `remove_background_noise` (bool, default false), `output_format` (default `mp3_44100_128`). Omitted voice settings use the voice's stored ones.
 
 ---
+
+### ElevenLabs Audio Isolation — `fal-ai/elevenlabs/audio-isolation`
+- recording → the same recording with the **voice alone**: background noise, music and room sound removed. Mode `isolate`, category `audio_isolation`. Billed per minute of audio.
+
+| `generate_audio` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| audioFile | required | path to an audio (or video) file | the length and timing are kept. |
+
+- No other parameter: everything else is ignored.
 
 ## Notes
 - **Speech `text` stays in the user's language**; **SFX/music `prompt` must be English**.
