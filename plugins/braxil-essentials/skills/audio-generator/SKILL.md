@@ -9,7 +9,7 @@ Runbook for producing audio through BRAXIL's `generate_audio` tool (+ `create_vo
 
 **Where to find what — it's already in your context, don't go searching:**
 - **Categories & Labels of every model → the `generate_audio` tool's OWN description (the "Catalog" table).** Already in your context — read it RIGHT THERE to pick a model. **Never grep files, `references/`, or the backend for models / categories / labels.**
-- **Per-model PARAMETERS → `references/models.md`** (what each model accepts). Read a model's card before setting a non-obvious field. A card also links its **USAGE guide** (`references/usage/<model>.md`) when one exists — READ it before composing the prompt (e.g. ElevenLabs v3's audio tags).
+- **Per-model PARAMETERS → `references/models.md`** (what each model accepts). Read a model's card before setting a non-obvious field. A card also links its **USAGE guide** (`references/usage/<model>.md`) when one exists — READ it before composing the prompt (e.g. ElevenLabs v3/v4's audio tags).
 
 ## Categories — match your mode, ALWAYS
 
@@ -82,7 +82,7 @@ When a mode's category holds more than one model, decide by the QUALITY RANKING 
 **🔴 HIGHEST QUALITY WINS, across ALL models (user rule).** The DEFAULT for every operation is ALWAYS the highest-quality model that can do it, per the **QUALITY RANKING** below. Go down the ranking ONLY when: the higher model cannot do the operation / input shape (check its card), the user names another model, or the user explicitly asks for speed, low cost or a throwaway draft. When a model is added to the catalog, PLACE IT IN THE RANKING in the same change (and say its rank on its card in `references/models.md`).
 
 **QUALITY RANKING (best first):**
-- Speech: **1. ElevenLabs Eleven v3** (`fal-ai/elevenlabs/tts/eleven-v3`) · 2. MiniMax Speech 2.8 HD.
+- Speech: **1. ElevenLabs Eleven v4** (`elevenlabs/tts/eleven-v4`) · 2. MiniMax Speech 2.8 HD. (~~Eleven v3~~: older, only if the user names it.)
 - SFX, music, transcription, voice cloning, voice change: one model each, no ranking.
 
 
