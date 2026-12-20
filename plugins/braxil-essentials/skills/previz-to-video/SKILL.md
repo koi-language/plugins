@@ -227,6 +227,19 @@ When a take has `previousClip` and its scene continues from it:
 
 ## Step 4: generate
 
+**Lip-sync to the recorded voice (`voiceTrack`).** When the user switched on
+"lip-sync to the recorded voice" in the render dialog, prepare_scene3d_video is
+called with `syncVoice: true` and each take carries `voiceTrack`: the timeline's
+audio under the take, cut to its exact length. Then:
+- pass it as `referenceAudio`;
+- THE RECORDING REPLACES THE SCRIPT'S DIALOGUE: never write a script line in
+  the prompt (no quotes, no paraphrase), even if the script has dialogue; the
+  recording may say something different and the model would speak the text;
+- use the script's `dialogue` only to know WHO speaks in each shot, and write
+  "<character> speaks the reference audio, lips in perfect sync with it, at its
+  exact timing; nobody says anything else".
+
+
 Per take, `generate_video` with:
 - `model`: the take's `model` (Seedance 2.6 reference-to-video), read its
   card first;

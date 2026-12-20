@@ -53,8 +53,8 @@ One tool, six **modes**. YOU pick the model each time — pass `model` (required
 **Isolate mode** (recording → same recording, voice only) — enabled model: `fal-ai/elevenlabs/audio-isolation`:
 - `audioFile` (required, path; a video works too). Nothing else. Removes background noise, music and room sound, keeps the voice and its timing, so the result fits the same place on a timeline.
 
-**Music mode** (prompt → music track) — enabled model: `fal-ai/elevenlabs/music`:
-- `prompt` (required, **English** — mood/genre/instrumentation/structure). `durationSeconds` (3–600s) · `outputFormat` · `instrumental` (no vocals). `seed` is ignored. See the table.
+**Music mode** (prompt → music track): default `elevenlabs/music/v2.5` (ElevenLabs Music v2.5; ~~`elevenlabs/music/v2`~~ and ~~`fal-ai/elevenlabs/music`~~ only if the user names them):
+- `prompt` (required, **English** — mood/genre/instrumentation/structure). `durationSeconds` (3–600s) · `outputFormat` · no vocals: `extra_params.force_instrumental: true`. A song structure with sections goes in `extra_params.composition_plan` (then `seed` applies); see its card.
 
 ## `create_voice` (voice cloning)
 
@@ -89,7 +89,8 @@ When a mode's category holds more than one model, decide by the QUALITY RANKING 
 **QUALITY RANKING (best first):**
 - Speech: **1. ElevenLabs Eleven v4** (`elevenlabs/tts/eleven-v4`) · 2. MiniMax Speech 2.8 HD. (~~Eleven v3~~: older, only if the user names it.)
 - SFX: **1. ElevenLabs Sound Effects v3** (`elevenlabs/sound-effects/v3`) · ~~v2~~ (older, only if the user names it).
-- Music, transcription, voice cloning, voice change, audio isolation: one model each, no ranking.
+- Music: **1. ElevenLabs Music v2.5** (`elevenlabs/music/v2.5`) · ~~v2 (`elevenlabs/music/v2`)~~ · ~~v1 (`fal-ai/elevenlabs/music`)~~ (older, only if the user names them).
+- Transcription, voice cloning, voice change, audio isolation: one model each, no ranking.
 
 
 - **🔴 NEWEST VERSION WINS (user rule).** When a model family has several versions in the catalog (e.g. ElevenLabs v2 / v3, MiniMax Speech 2.5 / 2.6), ALWAYS use the NEWEST version. An older version is only picked when the user names it explicitly, or when the operation is impossible on the newest one (check its card).

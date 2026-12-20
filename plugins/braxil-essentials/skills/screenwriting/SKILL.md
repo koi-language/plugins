@@ -42,10 +42,20 @@ The craft lives in `references/`. Load ONLY what the current task needs:
 3. Check the fundamentals in order: protagonist want/need, antagonist strength ("a story is only as good as its counter-argument"), scene turning points, then dialogue and subtext last.
 4. Give notes as: what works, the ONE structural problem that matters most, then targeted fixes. Reference the craft by name (midpoint, worst point, mirror) so the user learns the vocabulary.
 
+## Story → sequences → scenes (how a film is built)
+
+A film is not written as a flat list of scenes. Between the acts and the scenes there is a level that professional features are planned in: the **sequence** (Gulino's sequence approach, Daniel's eight sequences; see `references/story-structure.md` "Sequences").
+
+- A **sequence** is a run of consecutive scenes, usually 8 to 15 minutes in a feature, with ONE purpose: its own dramatic question, the protagonist's goal for that stretch, rising tension and a resolution (or a twist) that launches the next one. A mini-movie inside the movie: the heist planning, the chase, the wedding, the morning after.
+- A feature usually has about 8 sequences (two per act in the classic split: acts 1-2 = seq 1-2, seq 3-4 close at the midpoint, seq 5-6 fall to the act 4 crisis, seq 7-8 climax and resolution). A short film has 1 to 3, an ad 1 to 3.
+- A **scene** is one place and one continuous stretch of time. Scenes live inside sequences; each turns the sequence's question a step.
+- Every story you design is laid out as **acts → sequences → scenes**: name each sequence, state its question and its turn, then list its scenes. Never a flat scene list, and never one sequence per scene unless each scene truly carries its own purpose.
+- A sequence often has its own place and its own people (the party, the hospital, the road): note which characters and places each sequence uses. Downstream each sequence keeps its own cast and sets.
+
 ## Hard rules
 
 - Structure is a diagnostic, not a paint-by-numbers kit. Write dialectically; use the five acts to check and fix, not to fill in a template mechanically. Deliberate subversions of the archetype are legitimate and draw their power from it.
 - Never alter the user's explicit creative requirements (style, characters, plot points, ending) to make structure "work". Propose; never silently replace.
 - The user's language for all deliverable content. Craft vocabulary (midpoint, inciting incident) may stay in English if there is no natural translation.
 - If the end goal is a produced VIDEO: **`activate_skill` `cinematic-video-prompt-engineer` NOW** — it writes every scene, and citing it without activating it is how scenes end up written by the wrong craft (a reported bug). Do not wait to see it in the skills catalog: with any skill already active the catalog shows NAMES ONLY, so its description is not in your context. Then: this skill produces the HIGH-LEVEL story ONLY — premise, structure, sequences, the scene map and the characters. Do NOT write the scenes, the `action` or the `dialogue`, and do NOT design the planos: each scene is written ENTIRELY by `cinematic-video-prompt-engineer` (it renders more naturalistic scenes + dialogue than a page script). Do not hand-build storyboard JSON here, and do not substitute a script when the user asked for a storyboard (or vice versa; when ambiguous, ask).
-  - Your **sequences** (each a group of scenes with one purpose) are the production unit that becomes a sequence of the story downstream: one sequence → one storyboard `.json`, and the ordered set is the **Project** (the `story` skill owns that mapping). Keep your sequence boundaries clean — they are where the story will be split into storyboards.
+  - Your **sequences** are the production unit downstream: in the app a story is a set of sequences, and each sequence is an independent timeline with its own scenes, cast and sets (the `story` skill owns that mapping, in ONE story file). Keep sequence boundaries clean: they are where the story is cut into timelines, and where the cast and sets can change.

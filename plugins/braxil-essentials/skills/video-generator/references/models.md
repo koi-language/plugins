@@ -810,14 +810,32 @@ Raise the resolution of an EXISTING video (same content, more pixels). **`operat
 
 Re-voicing / dubbing an EXISTING video goes through its own tool, **`lipsync_video`** (not the avatar tool, and not `video`):
 
-- **`lipsync_video({ video, audioFile, model: "fal-ai/veed/lipsync/v2" })`**: ALWAYS pass `model` so the chat banner shows it. `video` = the source clip whose on-screen mouth is re-articulated; `audioFile` = the new audio track to sync to. Everything else in the source (framing, motion, background, dimensions, length) is preserved — only the lips change. Produces a NEW video.
+- **`lipsync_video({ video, audioFile, model })`**: ALWAYS pass `model` (below) so the chat banner shows it. `video` = the source clip whose on-screen mouth is re-articulated; `audioFile` = the new audio track to sync to. Everything else in the source (framing, motion, background, dimensions, length) is preserved; only the lips change. Produces a NEW video.
 
 | `lipsync_video` param | Req? | Notes |
 |---|---|---|
 | video | required | the existing clip to re-lipsync (fal field `video_url`). |
 | audioFile | required | the new audio the video should speak (fal field `audio_url`). |
 
-- Takes ONLY those two inputs — no prompt, aspectRatio, duration or seed (veed/lipsync/v2 exposes none). Output follows the source video's own dimensions and length.
+**QUALITY RANKING (default = #1):**
+
+| # | Model | Slug | Notes |
+|---|---|---|---|
+| 1 | Sync lipsync-3 | `fal-ai/sync-lipsync/v3` | **Default.** Newest Sync.so model: only the mouth changes, the rest of the take stays intact; any length. |
+| 2 | ~~VEED Lipsync v2~~ | `fal-ai/veed/lipsync/v2` | Superseded by Sync lipsync-3; only when the user names it. |
+
+- Both take ONLY those two inputs: no prompt, aspectRatio, duration or seed. Output follows the source video's own dimensions and length.
+- **Lip-sync by regeneration (same `lipsync_video` tool, same two inputs).** These video models also lip-sync an existing video: they REGENERATE the take with the video and the voice as references (the backend builds the request: Seedance `task: editing` with `video_urls` + `audio_urls`; H3 the take as reference video + the voice as `target_audio_url`; HappyWan edit-video `video_url` + `reference_audio_urls`). The whole take is redone, so motion, light or details may drift; use them only when the user picks them or wants the take redone. Lengths: Seedance up to 30.2 s, MiniMax H3 up to 15 s, HappyWan up to 45 s.
+
+  | Model | Slug | Max take |
+  |---|---|---|
+  | Seedance 2.6 Reference | `bytedance/seedance-2.6/reference-to-video` | 30.2 s |
+  | Seedance 2.5 Reference | `bytedance/seedance-2.5/reference-to-video` | 30.2 s |
+  | HappyWan Edit Video | `alibaba/happy-wan/edit-video` (Prime: `alibaba/happy-wan/prime/edit-video`) | 45 s |
+  | MiniMax H3 Max Reference | `minimax/h3-max/reference-to-video` | 15 s |
+  | MiniMax H3 Reference | `minimax/h3/reference-to-video` | 15 s |
+
+- Gemini Omni Flash and Kling O3 take no audio input at all: they cannot lip-sync to a given voice.
 - **Avatar vs lip-sync:** a face PHOTO → the `video` tool in avatar mode (`startFrame` + `audioFile` + a `video_avatar` model); an existing VIDEO → `lipsync_video`. Different shapes, different inputs.
 
 ---

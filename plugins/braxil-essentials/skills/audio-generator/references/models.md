@@ -88,7 +88,22 @@ Only models **enabled in the BRAXIL backend** are listed, and each table uses th
 
 ## Music — pick `model` with `mode: 'music'`
 
-### ElevenLabs Music — `fal-ai/elevenlabs/music`
+### ElevenLabs Music v2.5 — `elevenlabs/music/v2.5` (DEFAULT, rank 1)
+- prompt → music track (text-only), or a sectioned song from a composition plan. Billed $0.6 per output minute, rounded UP (a 30 s track costs a full minute).
+
+| `generate_audio` param | Req? | Accepted values | Notes |
+|---|---|---|---|
+| prompt | required | text ≤4100 chars | English; genre, mood, instrumentation, tempo, structure; lyrics or vocal style if wanted. |
+| durationSeconds | optional | 3 – 600 s | omitted: the model picks a length from the prompt. |
+| extra_params.force_instrumental | optional | boolean | `true` guarantees no vocals (prompt mode only; `generate_audio` has no first-class `instrumental`). |
+| outputFormat | optional | `mp3_*`, `pcm_*`, `ulaw_8000`, `alaw_8000`, `opus_48000_*`; bare `mp3`/`pcm`/`opus` too | default `mp3_48000_192`. |
+| extra_params.composition_plan | optional | fal `MusicV2CompositionPlan` (chunk-based sections) | replaces prompt / length / instrumental: the plan sets the structure and length. |
+| seed | optional | integer | honoured ONLY with a composition plan. |
+
+### ~~ElevenLabs Music v2 — `elevenlabs/music/v2`~~ (older: only if the user names it)
+- Same parameters as v2.5 (table above).
+
+### ~~ElevenLabs Music v1 — `fal-ai/elevenlabs/music`~~ (older: only if the user names it)
 - prompt → music track (text-only).
 
 | `generate_audio` param | Req? | Accepted values | Notes |
@@ -150,7 +165,7 @@ Clone a voice, then use its name as `voice` in later `mode: 'speech'` calls.
 | seed | optional | integer | reproducibility. |
 
 - **Ignored here**: `text`, `prompt`, `speed`, `emotion`, `pitch`, `volume`, `language`, `durationSeconds`, `loop`, `promptInfluence`.
-- **Extra params** (via `extra_params`, EXACT fal field names): `model_id` (`eleven_multilingual_sts_v2` default, 29 languages · `eleven_english_sts_v2` English only · `eleven_voice_changer_v2` speech and singing), `voice_changer_mode` (`speech`·`singing`, only with `eleven_voice_changer_v2`; singing keeps the original key), `stability` (0–1, lower = more emotional range), `similarity_boost` (0–1, how close to the target voice), `style` (0–1, exaggeration, adds latency), `use_speaker_boost` (bool), `remove_background_noise` (bool, default false), `output_format` (default `mp3_44100_128`). Omitted voice settings use the voice's stored ones.
+- **Extra params** (via `extra_params`, EXACT fal field names): `model_id` (**`eleven_voice_changer_v2`: the newest, always pass it by default**, speech and singing · ~~`eleven_multilingual_sts_v2`~~ older, 29 languages, fal's own default when omitted · ~~`eleven_english_sts_v2`~~ older, English only), `voice_changer_mode` (`speech`·`singing`, only with `eleven_voice_changer_v2`; singing keeps the original key), `stability` (0–1, lower = more emotional range), `similarity_boost` (0–1, how close to the target voice), `style` (0–1, exaggeration, adds latency), `use_speaker_boost` (bool), `remove_background_noise` (bool, default false), `output_format` (default `mp3_44100_128`). Omitted voice settings use the voice's stored ones.
 
 ---
 

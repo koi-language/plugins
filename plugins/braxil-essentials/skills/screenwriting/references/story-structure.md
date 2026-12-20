@@ -301,3 +301,13 @@ Same rules; the baton passes, each character carrying a component of the single 
 9. Give the antagonist "equal rights" (a story is only as good as its counter-argument; fullest treatment in tv-and-series-structure.md "Theme").
 10. For tragedy, run the Roadmap of Change in reverse: corrode a good quality along the same beats until the flaw's opposite is reached.
 11. For multi-protagonist work, keep the single master shape and pass the baton across characters (inciting, midpoint, climax).
+
+## Sequences
+
+The level between act and scene, the one features are actually planned in.
+
+- **Definition.** A sequence is a series of consecutive scenes with one common purpose, roughly 8 to 15 minutes of a feature. It works as a mini-movie: a setup, its own dramatic question ("Will they get the key before the guard comes back?"), the protagonist's short-term goal, obstacles that escalate, and a resolution that answers it and opens the next question.
+- **Eight-sequence model** (Frank Daniel, Paul Joseph Gulino): about 8 sequences per feature, mapped onto the acts. Seq 1: the status quo and the inciting incident. Seq 2: the predicament is set, the protagonist commits (end of act 1). Seq 3-4: first attempts, rising stakes, the midpoint truth closes seq 4. Seq 5-6: complications, the protagonist's strategy fails, down to the worst point. Seq 7: the final push. Seq 8: the climax and the new equilibrium.
+- **Why it works.** A 100-minute question is hard to hold; eight 12-minute questions keep tension local and constant. Each sequence's resolution must change the situation (a reversal, a discovery, a choice), never just end.
+- **Fractal.** A sequence has its own beginning, middle turn and end, like the whole story and like a scene. Diagnose a sagging stretch by asking which sequence it belongs to and what its question is; a stretch without a question is the sag.
+- **Practical boundaries.** Sequences often change place, time or company (the dinner, the drive, the hospital). In production they are the natural units to build, shoot and cut separately.
