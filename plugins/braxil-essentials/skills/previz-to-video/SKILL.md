@@ -225,6 +225,10 @@ When a take has `previousClip` and its scene continues from it:
 - Spell the opening state out in words (screen sides, momentum), even with
   no frames attached.
 
+### Speaking time (check before generating)
+
+🔴 **GOLDEN RULE: measure the speaking time. A line takes the time a person really needs to say it.** Count every line's words and give it at least a natural conversational pace: about 2.5 words per second (Spanish and English alike; a slow, emotional or menacing delivery is slower, about 2), plus about 0.3 s for each pause the line has (a comma that breathes, an ellipsis, a hesitation) and about 0.5 s between two speakers (the other one hears, then answers). A reaction or a look that the line needs comes on top. Example: "Me gusta. Empezad a construirlo." = 5 words → 2 s + one pause 0.3 s ≈ 2.3 s at least. If the lines do not fit the time there is, NEVER make them say it faster: cut words (or a line), or give the shot / the scene more time. A fixed runtime (an ad of 60 s) is met by writing fewer words, never by rushing them. Before generating a take, check its lines against its length. If they do not fit, never write the prompt so they speak fast ("rapidly", "quickly"): stop and fix the story first (fewer words, or a longer shot in the 3D), then generate.
+
 ## Step 4: generate
 
 **Lip-sync to the recorded voice (`voiceTrack`).** When the user switched on

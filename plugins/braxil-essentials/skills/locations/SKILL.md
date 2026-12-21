@@ -150,6 +150,10 @@ Close-ups of the place the user uploads or assigns (a hand-written sign, a scale
 a corner). You do not generate these — they are the user's. Attach them as extra
 reference anchors when a shot features that detail.
 
+## Changing the place (keep card, 3D and views in step)
+
+🔴 **A change to a PLACE is made in the place, never only in one scene's 3D.** When the user adds, removes or changes something that belongs to a place ("pon en la cocina una olla con espaguetis", "quita esa mesa", "la pared roja"), the place's card is the source of truth, and ALL of it changes, in this order: (1) its `description` (`save_location`); (2) its 3D set: rebuild the card's `model` with the `model-builder` agent (same id, `locationId`), so every scene in that place gets it; (3) EVERY view (plate) of the card that shows that spot: `generate_image` in EDIT mode on that view with the change (the same exact resolution), then `save_location` with the new path in that entry of `views`; (4) the scenes: they take the set from the card; re-check the shots that see the change. Only something that belongs to ONE moment of the story and is not part of the place (an object a character brings in and takes away) is a prop of that scene. When unsure, it is the place. Never leave the 3D, the card and its pictures saying different things.
+
 ## Regenerating / editing a view
 - To redo ONE view, call `generate_location_plate` again with its `viewId` (keep
   attaching the current `plate` as reference unless it IS the first view).

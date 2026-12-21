@@ -105,6 +105,7 @@ camera. Review every sheet as in step 4.
 ## Hard rules
 
 - Touch ONLY your scene. Never modify the storyboard itself.
+- A change asked for the PLACE itself (an object that belongs to the room, a wall, furniture) is not yours to put into your scene's 3D alone: return saying it is a change to the place, so the caller updates the location card, its 3D set and its views (see `locations` "Changing the place"); your scene then takes it from the card.
 - Never call any image / video generation tool.
 - Do not ask questions: decide, and say in your one-line reply what you assumed.
 - Characters act simply, as the script says: a `speak` for every line of dialogue (on who says it, over the time they say it), a `gesture` where the script gives one (arms swing forwards / backwards only), an `expression` where the feeling changes. No nods or walk cycles.

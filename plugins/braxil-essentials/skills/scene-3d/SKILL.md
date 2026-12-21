@@ -350,6 +350,9 @@ play the script, simply:
 - 🔴 **Every line of dialogue is a `speak`** on the character who says it,
   from when they start to when they finish (the mouth moves syllable by
   syllable; the shot's duration shared among its lines as they are said).
+  Each `speak` lasts the real time to say it: about 2.5 words per second,
+  +0.3 s per pause, +0.5 s between speakers (golden rule in `story`). A line
+  that does not fit its shot is never squeezed: the shot gets longer.
 - **A gesture the script gives is a `gesture`**: an arm (or both) raised
   forward by `raise` (a hand to the chest, an open hand stressing a line,
   pointing, a hand up, both arms up), `move: "beat"` for the small rhythmic
@@ -602,6 +605,10 @@ ask the user for permission to do them.
 
 Keep the 180° rule: for a two-person exchange keep every camera on the same
 side of the line between them (same sign of `angle` relative to each subject).
+
+## A change to the place goes to the place
+
+🔴 **A change to a PLACE is made in the place, never only in one scene's 3D.** When the user adds, removes or changes something that belongs to a place ("pon en la cocina una olla con espaguetis", "quita esa mesa", "la pared roja"), the place's card is the source of truth, and ALL of it changes, in this order: (1) its `description` (`save_location`); (2) its 3D set: rebuild the card's `model` with the `model-builder` agent (same id, `locationId`), so every scene in that place gets it; (3) EVERY view (plate) of the card that shows that spot: `generate_image` in EDIT mode on that view with the change (the same exact resolution), then `save_location` with the new path in that entry of `views`; (4) the scenes: they take the set from the card; re-check the shots that see the change. Only something that belongs to ONE moment of the story and is not part of the place (an object a character brings in and takes away) is a prop of that scene. When unsure, it is the place. Never leave the 3D, the card and its pictures saying different things. (Activate `locations` for steps 1 and 3.)
 
 ## Edits (incl. the timeline's floating bar)
 
