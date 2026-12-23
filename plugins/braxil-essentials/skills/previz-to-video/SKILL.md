@@ -23,8 +23,8 @@ travels and which way it faces, never how it moves.
 poses, gait and gestures are deliberately crude and abstract so the model does
 NOT copy them. The model must never reproduce the mannequin's pose or limb
 movement (a raised arm, a stiff jump, a robotic walk): it takes from the
-figure its position, path, facing, timing and its body pose (standing,
-seated, riding, lying, kneeling...) only, and invents the body performance itself,
+figure only ROUGHLY where it is, which side and which way it faces, and
+whether it stands, sits or lies, and invents the body performance itself,
 natural and believable, from the script. Copying the
 grey figure's movement literally is the worst failure of this pipeline.
 
@@ -75,8 +75,11 @@ The video can only be as right as its 3D. Before preparing takes:
 
 `prepare_scene3d_video { timelineId, clipIds }` (omit `clipIds` = every clip
 still in 3D). **One take over several small ones:** consecutive clips of the
-same 3D set (same track, end to end, ≤ 30 s) come back JOINED as one `take`,
-their exact 3D windows (trim and slip included) baked end to end into one
+same story SCENE (same track, end to end, ≤ 30 s) come back JOINED as one
+`take`; 🔴 a take NEVER spans two scenes of the story (user rule, 22/12/2026):
+the end of a scene is the natural end of a take, the next scene starts a new
+one. A take bakes its clips'
+exact 3D windows (trim and slip included) baked end to end into one
 `referenceVideo` that carries the camera, the blocking and the cuts. Separate
 takes per clip only when the user asks (`oneTake: false`). Never render a cut
 by hand, never pass a `scene3d:` path to a media tool.
@@ -95,6 +98,10 @@ Each take returns:
 - `referenceImages`: the character sheets, the place plates, the objects'
   images, the storyboard refs;
 - `previousClip` when a finished clip precedes it on the track.
+- `neighbours` `{ before?, after? }`: when the take sits between FINISHED
+  clips of the same scene (the user put one clip back to 3D to regenerate it),
+  the last ~4 s of the clip before it and the first ~4 s of the clip after it,
+  cut exactly as the timeline plays them, picture and sound.
 
 ### References
 
@@ -135,23 +142,46 @@ per take:
   as its reference; a shot INSIDE the object uses its `Interior:` views as
   references, the way a location plate anchors a set.
 
-**Story material (what it writes about; 🔴 activate `physics-of-motion` whenever a shot holds physical action, because the prompt must carry the full performance: first contact, turning over, loose limbs, speed dying off, the end state; a `tumble` in the reference gives only direction, rhythm and duration):** per shot, the `script`'s action,
+🔴🔴 **THE 3D IS SYMBOLIC, THE VIDEO IS FREE TO ACT IT (user rule, 22/12/2026).**
+The previz is a toy mock-up: it fixes the CAMERA, the framing, who is where and
+faces where, the cuts and the timing, and it says WHAT happens (he knocks the
+figurines off, he overturns the table, it ends upside down on the right). It
+never fixes HOW a body or an object does it. The take prompt tells the action
+and its end state the way a director tells an actor, and leaves the
+performance and the physics to the model, which knows how a real person and a
+real table move. NEVER copy the 3D's mechanics into the prompt: no heights
+("to hip height"), no distances ("a little over a metre"), no pivot points or
+which legs stay down, no step counts, no limb-by-limb choreography, no
+"because" explanations of the physics. Wrong: "only his end rises to hip
+height while the far legs stay planted… pivoting on its far legs… a little
+over a metre to screen right". Right: "he heaves the heavy coffee table over
+with a grunt; it crashes down upside down to the right". `physics.motion` is a
+check that the action FITS the time (never more than the seconds allow), not
+text for the prompt.
+
+**Story material (what it writes about; 🔴 activate `physics-of-motion` whenever a shot holds physical action, so the action you describe is believable and fits its time; the prompt names the action, its force and its end state in plain words, never a measured simulation (see the rule above); a `tumble` in the reference gives only direction, rhythm and duration):** per shot, the `script`'s action,
 dialogue VERBATIM, sound and light; the story's style line, identical on
 every take; the continuity lock and the state that still holds (a prop
-broken, someone already seated); the PHYSICS of any real action (force, arc,
-contact, visible endpoint) and INERTIA: a falling, sliding or rolling body
+broken, someone already seated); the gist of any real action (its force and visible endpoint, in plain words, never measurements) and INERTIA: a falling, sliding or rolling body
 keeps one direction and only slows down, changing it only at a named, visible
 event; never words like "swinging left and right" or "tumbling" without that
 event, which the video model renders as an impossible zigzag.
 
 **Required shape of the prompt (feed it as constraints):**
-- open by saying the attached video is the MASTER for CAMERA AND PLACEMENT
-  ONLY: a grey 3D previz to be re-rendered photographically; its camera,
-  framing, what is in and out of frame, positions, paths, sides and timing
-  override anything in the text;
+- open by saying the attached video is the MASTER for the CAMERA ONLY: keep
+  its camera move, framing and cuts; everything else in it is a SYMBOLIC toy
+  mock-up, NOT to be followed faithfully (roughly who is where, which side,
+  which way they face, what happens). 🔴 NEVER write that its positions,
+  paths, poses or timing "override" the text or must be matched "exactly": the
+  model then copies the robotic previz (clip 11, 22/12/2026);
+- 🔴 then, ALWAYS, this sentence (user rule, 22/12/2026): "The reference's
+  animation is SYMBOLIC, a toy mock-up of what happens: perform every action
+  as REALISTICALLY as possible, the way real people and real objects move, with
+  real weight, effort, balance and timing; follow the reference only for the
+  camera, who is where and what happens, never for how it moves.";
 - right after, say plainly that the figures are crude placeholders: take
-  only where each one stands, moves to and faces; do NOT copy their poses,
-  limb movement or gestures; every person moves and acts naturally, as a real
+  only roughly where each one is and faces; do NOT copy their poses, posture,
+  gait, limb movement, gestures or rhythm; every person moves and acts naturally, as a real
   actor would, following the text; each figure's two dark eyes, pale chest
   panel, dark back panel and dark toes only mark which way the body faces (front
   or back, face up or face down): obey them for that and do not render them;
@@ -225,6 +255,34 @@ When a take has `previousClip` and its scene continues from it:
 - Spell the opening state out in words (screen sides, momentum), even with
   no frames attached.
 
+### Camera-only reference (`cameraOnly`, the default)
+
+🔴 **User rule, 22/12/2026.** Seedance and WAN both copied the toy figures'
+motion even with a prompt saying it was symbolic. So the take's
+`referenceVideo` shows the EMPTY set and the camera move only: no figures,
+nothing to copy. Each shot's opening blocking comes as a still with the toy
+figures (`blockingImages`, one per shot, in order). Attach them as more
+`referenceImages`, after the cast and place pictures, and say in the prompt:
+the reference video gives ONLY the camera move and the space, it has no
+people, the people are added acting freely and realistically; each blocking
+image shows with crude toy figures roughly where each person stands when
+that shot starts (never render the figures, never copy their pose). Never
+say the reference video shows the action: the action is in the text.
+`cameraOnly: false` only when the user asks for the figures in the reference.
+
+### Regenerating a clip between finished ones (`neighbours`)
+
+🔴 **Mandatory (user rule, 22/12/2026).** A take with `neighbours` goes to the
+model WITH them: `referenceVideos: [referenceVideo, neighbours.before.path,
+neighbours.after.path]` (only those present, in that order). The prompt says
+once where the take goes ("This take goes right after @video2 and right
+before @video3") and what each one is, by position: the BEFORE footage plays right before
+this take (start the instant it ends: same light, look, wardrobe, positions,
+motion and sound bed; never show or repeat it); the AFTER footage plays right
+after it (end so it cuts straight into it; never show it). The 3D reference
+still rules camera, blocking and cuts. Continuity frames and the audio tail
+of "Continuity from the previous take" still apply on top.
+
 ### Speaking time (check before generating)
 
 🔴 **GOLDEN RULE: measure the speaking time. A line takes the time a person really needs to say it.** Count every line's words and give it at least a natural conversational pace: about 2.5 words per second (Spanish and English alike; a slow, emotional or menacing delivery is slower, about 2), plus about 0.3 s for each pause the line has (a comma that breathes, an ellipsis, a hesitation) and about 0.5 s between two speakers (the other one hears, then answers). A reaction or a look that the line needs comes on top. Example: "Me gusta. Empezad a construirlo." = 5 words → 2 s + one pause 0.3 s ≈ 2.3 s at least. If the lines do not fit the time there is, NEVER make them say it faster: cut words (or a line), or give the shot / the scene more time. A fixed runtime (an ad of 60 s) is met by writing fewer words, never by rushing them. Before generating a take, check its lines against its length. If they do not fit, never write the prompt so they speak fast ("rapidly", "quickly"): stop and fix the story first (fewer words, or a longer shot in the 3D), then generate.
@@ -277,9 +335,10 @@ previz and the script disagree because of such a change, update the script
 (and the take prompt) to the previz before generating; do not stop to flag it.
 The same before every take: `prepare_scene3d_video` returns `physics.motion`
 (distance, time, speed, natural step count of each movement; each pose change
-and how long it takes). The take prompt and the script must say exactly what
+and how long it takes). The take prompt and the script must never ask for MORE than
 those numbers allow ("two steps back" needs ~1 s; 0.45 s is one step); fix
-the wording with cinematic or re-time the 3D yourself, before generating.
+the wording with cinematic or re-time the 3D yourself, before generating. The
+numbers are a check, never text for the prompt (the 3D is symbolic, above).
 
 1. **Watch each take** (`read_file` the mp4, or `extract_frame` around each
    shot) against the previz and the scripts: shot count and cuts, composition

@@ -63,7 +63,10 @@ existing doc and pass its fields back (including `id`) so you update in place.
    the builder's hard hat and vest, her hair and her dress). Its clothes are
    never one flat colour: give the top its `trim` (the colour of its lapels,
    collar or neckband on the sheet), `inner` (the shirt under a jacket),
-   `pattern: "stripes"` when striped. When the description or the sheet
+   `pattern` when the cloth has one: `{ kind: "pinstripe" | "stripes" |
+   "checks" | "plaid" | "dots", color, color2? }` as seen on the sheet (a
+   pinstripe suit: the same pattern on `top` and `bottom`). All of it is
+   printed on the figure, never modelled. When the description or the sheet
    changes, update the look in the same save.
 
 ## Turnaround sheet — GPT Image 2.6 Sunburst

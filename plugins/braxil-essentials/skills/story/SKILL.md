@@ -60,7 +60,7 @@ Full semantics/examples/gotchas: [references/authoring-guide.md](references/auth
   ], // name = SHORT_UPPERCASE label reused verbatim in action/dialogue; sex = female|male|nonbinary|other, age = number — FILL both when the story tells you (they seed a character card made from this member); visor renders each as a clickable row. (Legacy free-text string still accepted, but EMIT THE ARRAY.)
   "locations": [                    // reusable-SET roster: ARRAY of { name, description?, locationId? }
     { "name": "COMEDOR", "description": "old family dining room, warm amber", "locationId": "comedor-nochevieja" } // locationId links a saved <project>/locations/<id>.json card (with an establishing plate)
-  ], // a scene = its characters + its location(s); each scene points at ONE OR MORE via scene.locationIds (array) — rule 13
+  ], // a scene = its characters + its ONE location; scene.locationIds is an array holding exactly ONE id — rule 13
   "objects": [                      // recurring-OBJECT roster: ARRAY of { name, description?, image?, objectId? }
     { "name": "RED_CAR", "description": "bright red F1 car, white accent stripe", "objectId": "red-f1-car" } // objectId links a saved <project>/objects/<id>.json card (with its object sheet: three-quarter, front elevation and side profile); the card's image is then the roster image. A bare `image` (absolute path) is legacy, for an object without a card. List an object here only when its look must stay consistent across shots (rule 14)
   ],
@@ -73,7 +73,7 @@ Full semantics/examples/gotchas: [references/authoring-guide.md](references/auth
     { "id": "seq1", "title": "…", "sceneIds": ["sc1", "sc2"] }   // every scene in exactly one sequence; scenes[] follows this order
   ],
   "scenes": [{
-    "id": "sc1", "title": "…", "location": "", "locationIds": ["comedor-nochevieja"],  // location = free-text place; locationIds = ARRAY of location-card ids (a scene can span SEVERAL sets)
+    "id": "sc1", "title": "…", "location": "", "locationIds": ["comedor-nochevieja"],  // location = free-text place; locationIds = ARRAY with the ONE location-card id of its place (a change of place is a NEW scene, rule 13)
     "notes": "",
     "synopsis": "",                 // optional per-scene premise
     "references": [],               // scene-scope anchors (omit if empty)
@@ -126,7 +126,7 @@ Full semantics/examples/gotchas: [references/authoring-guide.md](references/auth
    - **Associate** → let the user pick the existing card(s); write each returned id into that roster entry's `characterId`.
    - **Invent** → for EACH unlinked member, via the `characters` skill: (1) `save_character` with the roster entry's `name` + `description` + `sex` + `age` (fill every attribute); (2) `generate_character_sheet` to build and attach its TURNAROUND IMAGE (pass `characterId`); (3) write the returned `characterId` back into the roster entry. Do all three — a character invented but with no card or no sheet is incomplete.
    Never silently skip the association; a storyboard headed for video with unlinked characters is a reported bug.
-13. **Every scene MUST be associated with a location card — MANDATORY (a scene = its characters + its location(s)).** Each scene needs a `scene.locationIds` ARRAY linking one or more saved `<project>/locations/<id>.json` cards (with generated establishing plates) — a scene can play across SEVERAL sets, so it's a list. The card + its plate are what lock each SET's look/palette/lighting across every clip of that scene (a text `location` string does not). Also build the storyboard `locations` roster (`[{ name, description?, locationId? }]`). When you author or finish a storyboard whose scenes have NO linked location, you MUST resolve it — ASK the user via `prompt_user`/`prompt_form` (NEVER a `print`): *"do you want to ASSOCIATE existing location(s), or shall I INVENT and create new ones?"*
+13. **Every scene MUST be associated with a location card — MANDATORY (a scene = its characters + its location).** 🔴 **ONE SCENE = ONE PLACE, ONE CONTINUOUS TIME (the screenwriting definition; user rule, 22/12/2026).** A scene is what happens in one place without a jump in time (one slugline: INT./EXT. PLACE – DAY/NIGHT); a SEQUENCE is a set of scenes. A cut to another place, or a jump in time in the same place ("later", "that night"), is a NEW scene, even a one-shot flash, an insert or a cutaway while the talk goes on elsewhere (the kitchen, then a flash of the dock, then back to the kitchen = THREE scenes). Each scene's `scene.locationIds` array holds exactly ONE saved `<project>/locations/<id>.json` card (with generated establishing plates); never a "Kitchen / dock" scene. A video take never spans two scenes, so this is also where takes end. The card + its plate are what lock each SET's look/palette/lighting across every clip of that scene (a text `location` string does not). Also build the storyboard `locations` roster (`[{ name, description?, locationId? }]`). When you author or finish a storyboard whose scenes have NO linked location, you MUST resolve it — ASK the user via `prompt_user`/`prompt_form` (NEVER a `print`): *"do you want to ASSOCIATE existing location(s), or shall I INVENT and create new ones?"*
    - **Associate** → let the user pick the existing card(s); write each returned id into that scene's `locationIds` (and the roster).
    - **Invent** → for EACH distinct location, via the `locations` skill: (1) `save_location` with a `name` + `description` (+ `locationType`/`timeOfDay`/`palette`/`lighting` when known); (2) `generate_location_plate` to build its views (pass `locationId`): a WIDE, elevated master that shows the whole place, then one view per part of the place the scenes shoot that the master does not cover (the `locations` skill's "Coverage"; a place with lots of landscape needs several, a small room one); (3) add the returned id to `locationIds` of every scene set there + the roster. Do all three — a location invented with no card or no plate is incomplete.
    Never silently skip it; a storyboard headed for video with unlinked locations is a reported bug (the set drifts clip to clip without a plate anchor).
@@ -172,7 +172,7 @@ When a story's 3D is built (a new story, or new places), the steps run in this o
 2. **Their images**: `generate_location_plate` for each one (the master view, then the coverage views). **Playing areas:** read the scenes set in each place and decide WHERE in the place each one plays. A big place (a street, a square, a city block, a station) gets one more view of each playing area the master does not show up close (the plate as reference, a label naming the area), so every area the cameras will see has a real picture.
 3. **Their 3D sets**: one `model-builder` per place, all in parallel, with ALL the place's views / photos as references, its `locationId` and its playing areas (which scene plays where, and the view of each): the set is faithful to the pictures above all there. WAIT for every one of them to finish.
 4. **The cast's looks**: every character card has its toy-figure `look` (how it is built in 3D: build, hair, clothes, headwear, accessories, from its description and sheet; `characters` skill). Write the missing ones with `save_character` before any scene is blocked.
-5. **Only then the scenes**: the `previz-creator`s block each scene inside its finished set, each one told its playing area: the action plays there, in the part of the set modelled from a picture.
+5. **Only then the scenes**: ONE `previz-creator` per SEQUENCE (sequences in parallel) builds that sequence's single 3D world with every one of its places, and blocks its scenes in order, each in its playing area: the action plays there, in the part of the set modelled from a picture. 🔴 **ONE 3D file per SEQUENCE, ALWAYS (user rule, 21/12/2026).** A sequence's scenes all live in ONE scene3d: one world, one clock, all their cameras. The world is endless, so EVERY place of the sequence stands in it at once, each well apart from the others (tens of metres, so no camera of one place sees another): the first place is the set (`set.model`, its card's 3D set) and every other place is a prop with the card's set as `model` and `locationId: <its card id>` (it then follows the card's rebuilds by itself). Characters walk or are carried between places only on a cut. Going from one scene to the next only changes the camera, so the cut is instant and the look (light, set) is the same. Link it with `storyboard: { id, sequenceId, sceneIds: [every scene of the sequence, in order] }`. Never one scene3d per scene, never the same place built twice in two files. A new scene of the sequence is ADDED to that file (`update_scene3d addShots` + `addActions`, its place added as a prop if it is new), never a new file. The action clock runs through the whole sequence: each scene's action starts after the previous scene's ends.
 
 Never block a scene in a place that has no 3D set yet (it gets a generic room, and the user sees a broken partial result). The `previz3d` block lists the places that still need views or a set: do those first. The app shows the whole story as "building" until all of this is done, so do not stop halfway: finish the whole chain in one go.
 
@@ -207,6 +207,17 @@ first shot). To change how long something lasts, change the 3D shot
 (`update_scene3d` `durationMs`) or trim it on the montage; never edit the
 script's `duration` to do it, and never ask the user about a script-vs-montage
 time mismatch: the montage wins, always.
+
+🔴 **The content sets the length, never the other way round.** "The montage
+wins" says WHERE the duration lives, not that it is frozen. When a shot's
+script changes (the user rewrites a clip, adds beats, a pause, a look), time
+every beat of the new version at its real speed (lines by rule 6b, a look or a
+silence as long as it really lasts) and give the shot that sum: lengthen it
+and move everything after it later, so the video gets longer. Only when the
+user set a fixed total runtime (an ad of exactly 30 s) is the time taken from
+other shots instead (say which ones and by how much). NEVER keep the old
+length and squeeze the new beats into it; "it still lasts 2.6 s" after adding
+beats is the mistake. Report each changed shot's old and new length.
 
 🔴 **Two layers per shot: `script` (seen) and the technical layer (hidden).**
 The Script view shows ONLY each shot's `script`, plus `dialogue`. It is a real

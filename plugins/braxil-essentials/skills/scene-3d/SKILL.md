@@ -25,6 +25,22 @@ Never hand-write scene files: use `save_scene3d` (create / replace),
 (styles + passes). The first render on a machine may download Blender
 (~400 MB) — say so if it takes a while.
 
+## 🔴🔴 EVERYTHING IS SYMBOLIC (user rule, 22/12/2026: "todo siempre simbólico")
+
+The 3D is a SYMBOL of the scene, read later by a video model that turns it
+into the real take. Every choice makes the action read at a glance, never
+imitates reality in detail:
+- Figures are construction-toy figures; what one holds sits IN the hole of
+  its C hand (a tool through it, a fork going into the pot), so "he holds X"
+  is unmistakable. Never a hand floating beside an object, never a fake grip.
+- Clothes' details (stripes, checks, buttons, ties, belts, sashes) are
+  DRAWN on the figure, never modelled.
+- An action is shown by its one clear, readable beat (the fork goes into the
+  pot and comes out with pasta; the plate is laid on the table), never by
+  fiddly realistic motion or extra props.
+- When realism and readability disagree, readability wins: a clear symbol
+  the video model can interpret beats an exact copy it may misread.
+
 ## 🔴 Craft skills for blocking and ANIMATING the scene (blender-skills)
 
 Before blocking or animating a scene, activate with the Skill tool, next to
@@ -48,21 +64,32 @@ craft fills in what the shot leaves open and makes it read well.
 
 ## The model: ONE set, ONE clock, N cameras
 
+🔴 **ONE 3D file per SEQUENCE, ALWAYS (user rule, 21/12/2026).** A sequence's scenes all live in ONE scene3d: one world, one clock, all their cameras. The world is endless, so EVERY place of the sequence stands in it at once, each well apart from the others (tens of metres, so no camera of one place sees another): the first place is the set (`set.model`, its card's 3D set) and every other place is a prop with the card's set as `model` and `locationId: <its card id>` (it then follows the card's rebuilds by itself). Characters walk or are carried between places only on a cut. Going from one scene to the next only changes the camera, so the cut is instant and the look (light, set) is the same. Link it with `storyboard: { id, sequenceId, sceneIds: [every scene of the sequence, in order] }`. Never one scene3d per scene, never the same place built twice in two files. A new scene of the sequence is ADDED to that file (`update_scene3d addShots` + `addActions`, its place added as a prop if it is new), never a new file. The action clock runs through the whole sequence: each scene's action starts after the previous scene's ends.
+
+🔴 **Every place a scene plays in is its OWN place in the world, with its own light (user, 21/12/2026).** A car on a night street, a lift, a phone booth: if a scene (or a run of shots) happens there, it is a place like any other, never a few props parked next to another place. It gets a location card (skill `locations`) and stands apart from the rest (tens of metres) as a prop with `model` + `locationId`; its people, objects and cameras stand there. Each shot then shows ONLY its place: the engine hides every other place (set, people, objects, lights) while it plays. So a place is lit by ITS OWN lights only (the set's lamps, a `streetlight` or `lamp` prop that really emits), never by a neighbour's: "it needs the living room's light" is a wrong reason to build two places together. A coloured box is not a light.
+
 A **scene** = one place + its characters + their **blocking on a single
 clock** (ms). A **shot** = one camera over a window `[startMs, startMs+durationMs]`
 of that clock.
 
 - 🔴 **Action and cameras are separate, and together they are the film.** `actions`
-  is what happens and it runs on by itself. A shot is only a camera watching a stretch
-  of it, and which stretch follows from story order and durations, one after the
-  other: `startMs` is set for you. The film never goes back in time.
-- So reordering, removing or resizing clips changes where we look from, never what
-  happens. Never touch the action for one of these changes. Weigh what it does to
-  the cameras around it and adapt them: `cameraCheck` lists the hand-keyed ones that
-  now watch another moment, until you re-frame or confirm them.
+  is what happens on the scene clock; a shot is a camera over a stretch of it, laid
+  one after the other in story order: `startMs` is set for you.
+- 🔴🔴 **EVERYTHING IS RELATIVE TO ITS CLIP (user rule, 22/12/2026).** Each clip owns
+  the stretch of action under it, its lines and its Blender layers included.
+  Removing, adding, shortening, lengthening or reordering clips is IMMEDIATE and
+  automatic on save: the removed / trimmed stretch disappears (its lines, gestures,
+  looks go; its walks, puts, holds still happen at the cut so the world stays the
+  same), added / lengthened clips get fresh time, and every other clip plays EXACTLY
+  what it played before, only earlier or later. So for any of these changes: change
+  the clips / the story shots ONLY, then stop. NEVER re-time, move or delete actions,
+  speeches or layers by hand for it, never write a layer to patch it.
 - Change `actions` only when what happens must change. If it must really take longer,
   use `insertTime`; `timeMoved` gives how far each vehicle moved, so check anything
-  that must meet it later, such as a landing on it. `camerasOutlastAction` warns when
+  that must meet it later, such as a landing on it. Blender layers tied to an
+  action (`anchor`) move with it by themselves: never read or rewrite them for a
+  timing change. So every layer with timed keys is saved with `anchor` (the id of
+  the action it goes with; get_scene3d gives each action an `id`). `camerasOutlastAction` warns when
   the last shots watch a world that has stopped: tell the user.
 - A shot is played LIVE: Blender interprets its camera over the scene clock in
   the timeline (nothing is pre-rendered), so the window only decides where it
@@ -105,6 +132,12 @@ scene:
         position: [-2.95, 1.5]
         rotation: 90
   lighting: interior_warm # day overcast golden_hour sunset night interior_warm interior_cool rembrandt noir studio
+  # or { preset, azimuth, elevation, intensity, color,
+  #      ambient: { color: "#1c2640", strength: 0.4 },   # even shadowless fill, exactly as asked
+  #      lights: [{ type: point|spot|area, position: [x,y,z], energy, color, target }] }
+  # Every OTHER place of the world (a prop with locationId) carries its OWN
+  # `lighting` in the same form: no place shares any light with another.
+  # A `streetlight` / `lamp` prop is a real light (lit: false = off).
   characters:
     - id: marta
       name: Marta
@@ -242,7 +275,7 @@ nose-first along the path) and seat its driver / passengers with `ride`
 (`character`, `prop`; no times = the whole scene). Never fake it with a
 character running while "holding" the vehicle.
 
-**One action clock per scene.** Actions run on the scene clock once; the
+**One action clock per scene3d (a whole sequence).** Actions run on the scene clock once; the
 shots are only windows on it (who sees the action, from where). Never
 re-time the action to fit a camera, and never repeat a moment in two shots
 that follow each other — shot windows of a scene follow on from each other.
@@ -310,28 +343,125 @@ in sync BEFORE telling the user you're done:
   `update_scene3d { confirmShots: [...] }`;
 - orphans → `removeShots`.
 
-**Speed:** storyboard scenes are independent sets. Delegate each one that needs
-work to a `previz-creator` subagent — ALL IN PARALLEL, in ONE message with one
-Agent call per scene (brief: storyboard id, storyboard scene id, scene3d id if
-any, what to do: build / re-block shots X / rebuild the set from new photos).
-Never block scenes one after another yourself. Each scene renders all its
+**Speed:** each SEQUENCE is one 3D world, independent of the others. Delegate
+each sequence that needs work to ONE `previz-creator` subagent — the sequences
+ALL IN PARALLEL, in ONE message with one Agent call per sequence (brief:
+storyboard id, sequence id and its scene ids in order, the sequence's scene3d id
+if any, what to do: build / re-block shots X / rebuild a place from new
+photos). Never two agents on the same sequence (they would write the same file). Each scene renders all its
 cameras in one Blender pass and the cards appear as they land.
+
+🔴 **A small change is done by YOU, at once (user, 21/12/2026: "un cambio de acción debe tardar lo MÍNIMO").** One shot's camera, one action, how something is held, a prop's angle, a timing: never a `previz-creator` (a subagent re-reads everything and takes minutes). Read only that shot (`get_scene3d { id, shotId }`), make ONE `update_scene3d` (or `blender_live` for how something looks), look at the frames it returns once, and patch again only if it plainly misses. Subagents are for building or re-blocking whole sequences.
+
+## Blender directly: `blender_live` (the open Blender, like a Blender MCP)
+
+The scene's Blender is OPEN on the stage. `blender_live { id, code }` runs
+Python in it at once (tens of ms) and returns what it prints; add
+`look: { shot }` (or `look: { shot, atMs: [..] }`) and it returns frames of
+that shot from that same Blender (start, middle, end, ~1 s). Use it to
+inspect (`print(prop("movil_don").matrix_world)`), to try a change and see it,
+and to iterate in seconds instead of rebuilding.
+
+Nothing is saved by plain `code`: a try. When it looks right, send the SAME
+code with `layer: { id, label }`: it is saved in the scene as a layer (below)
+and the stage does not run it twice. A failing code returns its error and is
+never saved.
+
+The JSON is still the story's facts (who does what and when, cameras,
+durations): the timeline, the video prompts and the checks read it. So:
+cameras, actions and timing go through `update_scene3d`; how something looks
+exactly goes through `blender_live`. While the stage is open,
+`update_scene3d` is done IN the open Blender, never a rebuild: a camera in
+place (~0.1 s); an action, timing, a character card or a prop re-animates
+only who it touches (~0.5 to 3 s); a changed prop or character is built
+again alone. Only the set itself, a place's own prop and the style rebuild
+the world. It returns `looks` (frames from the open Blender) to check.
+The frame's shape follows the montage: when the user changes the timeline's
+aspect (16:9 to 9:16), the scene's `aspect` / `resolution` change with it and
+every camera frames again in the open Blender; check the shots' `looks` in
+the new shape (a vertical frame often needs a closer or higher camera).
+
+## Saved Blender code: `blender` layers
+
+When the JSON cannot say it exactly (an object at a precise angle or path, a
+material, an extra light or mesh, a pose detail), write **Blender Python**
+and save it as a layer: `blender_live { id, code, layer: { id, label },
+look: { shot } }` (tried and saved in one call), or `update_scene3d {
+blender: [{ id, label, code }], renderShots: ["<shot>"] }`. The layer is SAVED in the scene and runs on every
+build, after everything else (it has the last word). The open stage runs a
+new or rewritten layer IN PLACE, in milliseconds, with no rebuild. Same `id`
+rewrites a layer; `code: null` removes it (that one rebuilds).
+
+In scope: `bpy`, `scn`, `math`, `Vector`, `Euler`, `CHARS`, `CAMS`,
+`prop(id)` (the prop's root object), `char(id, part="root")` (parts: `hips`,
+`neck`, `head`, `shoulderL/R`, `elbowL/R`, `gripL/R`…), `cam(shotId)`, `frame(ms)`,
+`key_at(ob, path, ms, value=None)` (keys at scene time), `deg(x, y, z)`,
+`clear_keys(ob, path, ms0=None, ms1=None)`, `hold_in_hand(ob, charId, side, ms0, ms1, face=None)`, `wrist_roll(bend, roll)`.
+
+🔴 A thing a figure holds sits IN the hole of its C hand, never floating
+beside it. A `hold` in one hand already passes a long thing (a tool, a
+knife, a phone, a bottle) through the hole. A layer that poses an arm
+while it holds something (a phone to the mouth, a phone held out, a tool)
+keys the ARM, then calls `hold_in_hand(ob, charId, "R"|"L", ms0, ms1,
+face=None)`: it puts the object IN that hand's hole for the whole stretch,
+whatever the arm does (its keys outside the stretch stay, so it travels into
+the hand and back). `face="camera"` (or a shot id / point) turns the hand at
+the wrist and the object in the hole so its front (a phone's screen) shows
+to the camera on screen: use it for anything whose face must read. It is a
+symbol, not a rigid rule: a thing too big for the hole, or one that must
+show its face, may pass through the hand.
+🔴 THE HAND STAYS ON THE ARM (user rule, 22/12/2026): a toy hand is always
+fixed to the end of its forearm. It may only ROLL on itself about the
+forearm's axis (the grip's own z), never swing, bend or turn sideways off
+the arm. To turn a hand in a layer use `wrist_roll(bend, roll)` for the
+grip's rotation (`bend` = the grip's current x), never a free euler; to
+reach somewhere else, move the shoulder and the elbow. Never key a held object's world position by hand. A tool that must
+move with the hand in a special way may instead be parented to the hand's
+grip, `char(id, "gripR")` (the hole's centre; its local -y is the way the
+hole runs, down when the forearm points forwards).
+
+- Write layers so running one twice gives the same result: set absolute values,
+  never `+=`. A rewritten layer runs on top of the old one in the open
+  stage.
+- To own an animated channel over a stretch, `clear_keys` it there first,
+  then key it: otherwise the existing keys (a hold, a walk) still play
+  between yours.
+- A layer that fails is skipped (the scene still builds) and comes back in
+  `blenderLayerErrors` with the line: fix it at once.
+- Use the JSON first (positions, actions, cameras, `hold` `turn`): it drives the
+  timing, the story sync and the checks. Use a layer for what the JSON cannot say.
+
+```python
+# blender: [{ id: "movil_pantalla", label: "screen to camera in the insert", code: … }]
+ob = prop("movil_don")
+clear_keys(ob, "rotation_euler", 3800, 8600)
+for ms in (3800, 8600):
+    key_at(ob, "rotation_euler", ms, deg(-15, 0, 180))
+```
 
 ## Characters = toy figures (they act simply)
 
 Everyone is a TOY FIGURE, like a film shot with toy figures: a big round
-head with a face printed on it (TWO EYES that say where the person looks,
-brows and a mouth that show the emotion), a rigid block trunk dressed with
+head with a face printed on it: ONLY two eyes (where the person looks) and
+two brows (the emotion), nothing else (no mouth, no moustache, beard,
+stubble, lashes or blush: `facialHair` is kept for the video prompt and the
+figure does not draw it), a rigid block trunk dressed with
 the details of its clothes (lapels, collar, buttons, pockets, belt), two arms
-bent at the elbow with round hands, two legs in shoes planted on the floor. 🔴 **Each one is built as WHO THEY REALLY
+(each ONE piece from shoulder to wrist, bent at the elbow) with the flat C
+hands of a construction-toy figure, two legs in shoes planted on the floor. 🔴 **Each one is built as WHO THEY REALLY
 ARE** through its `look` (schema in the scene3d contract): build (man /
 woman / boy / girl / baby), skin, hairstyle and hair colour, facial hair,
 headwear, top (with what is worn under an open jacket), bottom, shoes and
 accessories, every colour as hex. A policeman wears the peaked cap, the
 uniform and the tie; a builder the hard hat, the reflective vest and the
 gloves; give each top the `trim` colour of its real details (dark lapels on a
-beige jacket, a white collar) and `pattern: "stripes"` when it is striped, so
-the costume reads as the real one, never one flat colour; a girl in a green dress and a bob reads as her at a glance.
+beige jacket, a white collar) and its `pattern` when the cloth has one
+(`{ kind: "pinstripe" | "stripes" | "checks" | "plaid" | "dots", color, color2? }`
+on the top and, for a suit, the same on the bottom), so the costume reads as
+the real one, never one flat colour. Every detail of the clothes (lapels,
+buttons, collar, pockets, belt, tie, badge, the pattern) is PRINTED on the
+figure, never modelled in 3D (user rule, 22/12/2026): never add a prop or a
+Blender layer to model a garment's detail; a girl in a green dress and a bob reads as her at a glance.
 
 The look lives on the CHARACTER CARD (`save_character`, field `look`), so
 every scene builds that person the same: a scene character linked to its card
@@ -368,6 +498,14 @@ volumes. Interactions with an OBJECT still exist, with no arm to show them:
   where the hands would be, in front of the body),
 - `grab` (the prop jumps to the body and stays), `give` (it passes to another
   character), `put` (leave it somewhere), `kick` (sends the prop `to` a point).
+- 🔴 **Which way a held object faces:** a held object turns WITH the person
+  holding it. `hold` takes `turn` (degrees from the holder's facing: `0` = the
+  object's front, +y of its model, e.g. a phone's screen, looks where the
+  holder looks, so it is SHOWN to whoever stands in front; `180` = toward the
+  holder, who reads it) and `tilt` (tipped back, e.g. `30` = a screen leaning
+  up). A phone insert that must show the screen = `hold` with `turn: 0` and a
+  camera in front of the holder: never `put` it in the air or rotate the prop
+  to fake it (`rotation: [tilt, 0, turn]` on a `hold` means the same). `put` takes `rotation: [x, y, z]` (degrees) for how it lies.
 
 Everything else in an `action` line ("asiente tres veces", "sonríe",
 "manos en los bolsillos") is performance: leave it to the video model.
@@ -627,7 +765,10 @@ continuous take shares one number), NOT the shot id (`sh6` can be "plano 5"). `g
   difference: actions, vehicle legs (a train keeps its speed, so it travels
   further), other shots. Never fit new content into the old window: a shot or
   montage that keeps its old length after a big change is a mistake unless the
-  beats really fit. Report each changed shot's old and new length.
+  beats really fit. A fixed total runtime the user set is the only case where
+  the time comes from other shots (shorten the ones that can lose it, say
+  which), never from squeezing this one. Report each changed shot's old and
+  new length.
 
 Unchanged shots are never re-rendered; the timeline clips and storyboard cards
 update by themselves. Don't call add_scene3d_to_timeline again for an edit.
