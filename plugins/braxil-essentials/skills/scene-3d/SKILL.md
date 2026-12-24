@@ -353,6 +353,8 @@ cameras in one Blender pass and the cards appear as they land.
 
 🔴 **A small change is done by YOU, at once (user, 21/12/2026: "un cambio de acción debe tardar lo MÍNIMO").** One shot's camera, one action, how something is held, a prop's angle, a timing: never a `previz-creator` (a subagent re-reads everything and takes minutes). Read only that shot (`get_scene3d { id, shotId }`), make ONE `update_scene3d` (or `blender_live` for how something looks), look at the frames it returns once, and patch again only if it plainly misses. Subagents are for building or re-blocking whole sequences.
 
+🔴 **Never debug the 3D by probing numbers (user, 23/12/2026: a new 5-shot ending took 30+ min: 53 `blender_live` calls reading head angles, eye vectors, phone positions frame by frame).** Each probe is a full model round trip. Write the blocking ONCE with the vocabulary (`turn` with `target`, `sit`, `hold`, `face`), apply it in ONE `update_scene3d` per shot group, judge it by LOOKING at the frames it returns, and fix what the eye sees wrong. `blender_live` code that prints coordinates or rotations in loops is forbidden for review; it is for building looks and layers. Budget for any request: one write + one look per shot, a second round only for shots that plainly miss, then STOP and report what is still off.
+
 ## Blender directly: `blender_live` (the open Blender, like a Blender MCP)
 
 The scene's Blender is OPEN on the stage. `blender_live { id, code }` runs
@@ -448,7 +450,7 @@ stubble, lashes or blush: `facialHair` is kept for the video prompt and the
 figure does not draw it), a rigid block trunk dressed with
 the details of its clothes (lapels, collar, buttons, pockets, belt), two arms
 (each ONE piece from shoulder to wrist, bent at the elbow) with the flat C
-hands of a construction-toy figure, two legs in shoes planted on the floor. 🔴 **Each one is built as WHO THEY REALLY
+hands of a construction-toy figure, two legs in shoes. 🔴 **Each one is built as WHO THEY REALLY
 ARE** through its `look` (schema in the scene3d contract): build (man /
 woman / boy / girl / baby), skin, hairstyle and hair colour, facial hair,
 headwear, top (with what is worn under an open jacket), bottom, shoes and
@@ -470,7 +472,21 @@ blocking, check each cast member's card: when it has no `look`, WRITE one
 from what the card says and shows (its description, sex, age, its sheet's
 clothes and hair) and save it on the card. Extras with no card (a crowd, a
 passer-by) get their own `look` on the scene character, varied the way real
-people are (different builds, hair and clothes), never all the same. **The trunk never bends** (crouching tips it over the planted boots).
+people are (different builds, hair and clothes), never all the same. **The trunk never bends** (crouching tips it over the legs).
+🔴 **Effects in the 3D are SYMBOLS** (steam, smoke, fire, water, light beams:
+balls, rods, cones, discs on strings): they only mark WHERE the effect is. The
+video never copies them (previz-to-video names the real effect in words), so
+write each one in the shot's script too, never trusting the 3D shape to say it.
+🔴 **The legs are RIGID like the arms** (user rule, 23/12/2026): each leg is ONE
+piece with its shoe (no knee, no ankle, never stretched), hinged only at the
+hip, and BOTH legs ALWAYS share one angle, never one alone. Walking and running
+they hang straight and still (the figure glides; the video model performs the
+steps); only sitting, crouching, kneeling or lying fold them, the two together.
+SEATED (sitting / riding / driving) is the ONE case the knee bends: thigh
+forward from the hip, lower leg straight down to the floor, both legs alike;
+the builder does it on its own from the pose.
+A Blender layer NEVER adds a shin / knee piece, never steps the feet one by one
+and never poses one leg apart from the other.
 The arms, bent at the elbow, swing only forwards / backwards at the shoulder
 (never out to the sides): to hold / grab / give an object, for a body pose,
 and for the GESTURES the script gives. They exist to say WHERE each person

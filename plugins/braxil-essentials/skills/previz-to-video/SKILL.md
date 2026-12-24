@@ -98,6 +98,8 @@ Each take returns:
 - `referenceImages`: the character sheets, the place plates, the objects'
   images, the storyboard refs;
 - `previousClip` when a finished clip precedes it on the track.
+- `voiceRef` `{ path, voices }`: a sample of each speaker's real voice (see
+  "The speakers' voices"), always passed as `referenceAudio`;
 - `neighbours` `{ before?, after? }`: when the take sits between FINISHED
   clips of the same scene (the user put one clip back to 3D to regenerate it),
   the last ~4 s of the clip before it and the first ~4 s of the clip after it,
@@ -128,6 +130,13 @@ per take:
 **Fixed facts (it must not change them):**
 - the take's shots in order, with their count; the take lasts `durationSec`;
   the cuts are exactly the 3D's;
+- 🔴 **timing in seconds** (user, 23/12/2026: a voice-over came out at 2.8 s
+  in a 2.7 s clip and was cut away): when `durationSec` > `clipsSec` (the
+  model's 4 s minimum), only the first `clipsSec` reach the timeline. Every
+  action beat and EVERY line / voice-over must happen and FINISH inside its
+  shot's `fromSec`-`toSec`; the prompt says in seconds when each line starts
+  and ends ("from 0.3 s … finished by 2.3 s") and that after `clipsSec`
+  nothing new happens and nobody speaks (the moment only holds);
 - per shot, from `onScreen` and `inFrameTimeline`: who is in frame, their
   screen side, their VIEW (front / three-quarter front / side /
   three-quarter from behind / behind, and which side), what is near but OUT of
@@ -179,6 +188,20 @@ event, which the video model renders as an impossible zigzag.
   as REALISTICALLY as possible, the way real people and real objects move, with
   real weight, effort, balance and timing; follow the reference only for the
   camera, who is where and what happens, never for how it moves.";
+- 🔴🔴 and right after it, ALWAYS (user rule, 23/12/2026: the 3D's symbolic
+  steam over a pot came out in the video as balls on strings, and the toy
+  hands as bad hands): "Nothing in @video1 is copied into the real video as
+  it looks: it is a SYMBOLIC world, used ONLY to place each person and the
+  camera. Every effect or material in it (steam, smoke, fire, water, liquid,
+  light beams, sparks, dust) is drawn there as a crude symbol (balls, rods,
+  cones, discs, strings, flat shapes) and the toy hands are placeholders:
+  never render any of those shapes; render the REAL thing this text
+  describes (real thin wisps of steam, real hands with five fingers) or
+  nothing at all." The reference video is ONLY for placing each character
+  and the camera, NEVER a source of things to carry into the real world. So
+  every effect the scene has (steam, smoke, fire, rain, a spill) is NAMED in
+  the prompt in real words: what it is, where, how it behaves; an effect not
+  named in the text does not appear;
 - right after, say plainly that the figures are crude placeholders: take
   only roughly where each one is and faces; do NOT copy their poses, posture,
   gait, limb movement, gestures or rhythm; every person moves and acts naturally, as a real
@@ -269,6 +292,33 @@ image shows with crude toy figures roughly where each person stands when
 that shot starts (never render the figures, never copy their pose). Never
 say the reference video shows the action: the action is in the text.
 `cameraOnly: false` only when the user asks for the figures in the reference.
+
+### The speakers' voices (`voiceRef`)
+
+🔴 **Mandatory (user rule, 23/12/2026: Salvatore's voice-over in clip 11 came
+out with another voice).** When someone speaks in a take, on screen or as a
+voice-over, and the timeline already has finished video where that character
+speaks, the take carries `voiceRef` `{ path, voices: [{ character, fromSec,
+toSec, says }] }`: one wav with a sample of each speaker's real voice, cut from
+that footage. ALWAYS pass `referenceAudio: voiceRef.path` and say in the
+prompt, per entry: "@audio1 is a VOICE SAMPLE only: from 0 to 4.7 s it is
+SALVATORE's voice. Every line SALVATORE says in this take is spoken in exactly
+that voice: same timbre, age, accent, tone and delivery. Never play @audio1,
+never say its words, never take any sound from it." The lines still come from
+the script, verbatim. Never generate a take where someone speaks without its
+`voiceRef` when it has one: the voice would change from one clip to the next.
+🔴🔴 **ALWAYS, with no exception (user rule, 23/12/2026): the model must HEAR
+the voice of everyone who speaks in the take.** The sample is searched in EVERY
+finished clip of the timeline, any scene, matching the person by their
+character card. When nobody's footage has that voice yet the take says
+`voiceMissing` `[{ character, characterId, voiceId, ttsModel, line }]`: BEFORE
+generating, make a short sample with `generate_audio` text-to-speech in THEIR
+voice (`voiceId` + `ttsModel` from the card) saying their `line`, join it with
+`voiceRef.path` if present into ONE `referenceAudio`, and describe each voice
+by its seconds. A take where someone speaks never goes out without a sample of
+every speaker's voice.
+(A take with `voiceTrack` lip-syncs the timeline's own recording instead and
+gets no `voiceRef`.)
 
 ### Regenerating a clip between finished ones (`neighbours`)
 
